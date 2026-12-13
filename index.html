@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COMPSCI 532 Conceptual Final Flashcards (Lectures 1–25 | 149 Cards)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --card-front: #1e293b;
+      --card-back: #172554;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --warn: #f59e0b;
+      --ok: #22c55e;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 40px;
+    }
+    .container {
+      width: 100%;
+      max-width: 880px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .title-block h1 { font-size: 1.35rem; font-weight: 700; }
+    .title-block p { font-size: 0.84rem; color: var(--muted); margin-top: 3px; }
+    .controls-top {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      background: var(--panel);
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      flex: 1;
+    }
+    select, button, input[type="text"] {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      transition: all 0.15s ease;
+    }
+    select, button { cursor: pointer; }
+    input[type="text"] {
+      min-width: 190px;
+      flex: 1;
+      max-width: 280px;
+    }
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    button:hover, select:hover { border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 600;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+    .btn-warn.active {
+      background: var(--warn);
+      color: #0f172a;
+      border-color: var(--warn);
+      font-weight: 600;
+    }
+    .btn-ok.active {
+      background: var(--ok);
+      color: #0f172a;
+      border-color: var(--ok);
+      font-weight: 600;
+    }
+    .progress-wrap {
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--ok));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+    .card-scene {
+      perspective: 1100px;
+      width: 100%;
+      min-height: 390px;
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+    .card {
+      width: 100%;
+      min-height: 390px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.35s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    .card.is-flipped { transform: rotateY(180deg); }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.38);
+      overflow-y: auto;
+    }
+    .card-front { background: var(--card-front); }
+    .card-back {
+      background: var(--card-back);
+      transform: rotateY(180deg);
+      border-color: #1d4ed8;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+    .badges-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .tag {
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .tag-def { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+    .tag-ex { background: rgba(167, 139, 250, 0.2); color: #c4b5fd; }
+    .tag-pc { background: rgba(244, 114, 182, 0.2); color: #f9a8d4; }
+    .tag-cmp { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .tag-final { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .review-tag {
+      background: rgba(245, 158, 11, 0.25);
+      color: var(--warn);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+    }
+    .mastered-tag {
+      background: rgba(34, 197, 94, 0.22);
+      color: var(--ok);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+    }
+    .card-content {
+      font-size: 1.07rem;
+      line-height: 1.65;
+      margin: auto 0;
+      padding: 16px 0;
+      white-space: pre-line;
+    }
+    .card-front .card-content {
+      font-size: 1.15rem;
+      font-weight: 500;
+    }
+    .hint-box {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 3px solid var(--accent);
+      color: #cbd5e1;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    .hint-box.visible { display: block; }
+    .card-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px;
+    }
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .nav-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .shortcuts {
+      margin-top: 20px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.8;
+    }
+    kbd {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 0.76rem;
+    }
+    @media (max-width: 640px) {
+      .card-scene, .card { min-height: 430px; }
+      .card-face { padding: 20px; }
+      .card-content { font-size: 0.98rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-block">
+        <h1>COMPSCI 532 Conceptual Final Flashcards (149 Cards)</h1>
+        <p>Plain-English Conceptual &amp; Example Walkthroughs • Zero Memorized Formulas/Numbers • ★ = Heavy Final Focus (L11–25)</p>
+      </div>
+      <div class="nav-group">
+        <button class="btn-primary" onclick="shuffleDeck()">Shuffle (S)</button>
+        <button onclick="restartDeck()">Restart (R)</button>
+        <button onclick="exportTSV()" title="Download filtered deck as Anki/Quizlet-compatible TSV">Export TSV</button>
+      </div>
+    </header>
+
+    <div class="controls-top">
+      <div class="control-row">
+        <div class="filter-group">
+          <select id="lectureFilter" onchange="applyFilter()" aria-label="Filter by Lecture">
+          <option value="ALL">All Lectures 1–25 (149 Cards)</option>
+          <option value="FINAL_FOCUS">★ Final Exam Heavy Focus: Lectures 11–25 (88 Cards)</option>
+          <option value="FOUNDATIONAL">Foundational Review: Lectures 1–10 (61 Cards)</option>
+          <option value="Lecture 1-2">Lectures 1–2: APIs, Scaling & Data Locality (8)</option>
+          <option value="Lecture 3">Lecture 3: Virtual Memory, CPU & GC (8)</option>
+          <option value="Lecture 4">Lecture 4: Parallelism & Multicore (8)</option>
+          <option value="Lecture 5">Lecture 5: Fault Tolerance & GFS (10)</option>
+          <option value="Lecture 6">Lecture 6: Key-Value Stores & Dynamo (7)</option>
+          <option value="Lecture 7">Lecture 7: MapReduce & Leader Election (5)</option>
+          <option value="Lecture 8">Lecture 8: Apache Spark & RDDs (5)</option>
+          <option value="Lecture 9">Lecture 9: Stream Processing (5)</option>
+          <option value="Lecture 10">Lecture 10: DBMS, Indexes, LSMT & ML Storage (5)</option>
+          <option value="Lecture 11">Lecture 11: DBMS Query Processing ★ (6)</option>
+          <option value="Lecture 12">Lecture 12: SparkSQL & Catalyst ★ (6)</option>
+          <option value="Lecture 13">Lecture 13: ML & Deep Learning Foundations ★ (9)</option>
+          <option value="Lecture 14">Lecture 14: DL System Stack & TensorFlow ★ (6)</option>
+          <option value="Lecture 15">Lecture 15: Pruning & Lottery Ticket ★ (7)</option>
+          <option value="Lecture 16">Lecture 16: Quantization & Deep Compression ★ (7)</option>
+          <option value="Lecture 17">Lecture 17: Data, Model & Hybrid Parallelism ★ (4)</option>
+          <option value="Lecture 18">Lecture 18: Distributed Algorithms & Pipelining ★ (6)</option>
+          <option value="Lecture 19">Lecture 19: GPUs & CUDA Programming ★ (8)</option>
+          <option value="Lecture 20">Lecture 20: DL Compilers Frontend (TVM) ★ (4)</option>
+          <option value="Lecture 21">Lecture 21: DL Compilers Backend (Halide/TVM) ★ (5)</option>
+          <option value="Lecture 22">Lecture 22: Cloud Model Serving & Clipper ★ (5)</option>
+          <option value="Lecture 23">Lecture 23: PyTorch Custom Operators & Profiling ★ (3)</option>
+          <option value="Lecture 24">Lecture 24: Edge Serving, DeepEye & Virtualization ★ (5)</option>
+          <option value="Lecture 25">Lecture 25: Microcontrollers, TFLite & AWQ ★ (7)</option>
+          </select>
+          <select id="typeFilter" onchange="applyFilter()" aria-label="Filter by Question Style">
+            <option value="ALL">All Styles (149)</option>
+            <option value="Definition">Simple Definition (40)</option>
+            <option value="Follow Example">Follow the Example (36)</option>
+            <option value="Pros & Cons">Pros &amp; Cons (19)</option>
+            <option value="Compare">Compare X vs. Y (54)</option>
+          </select>
+          <input type="text" id="searchInput" placeholder="Search topic (e.g., AWQ, Halide, GRACE)..." oninput="applyFilter()" />
+        </div>
+      </div>
+      <div class="control-row">
+        <div class="nav-group">
+          <button id="reviewModeBtn" class="btn-warn" onclick="toggleReviewOnly()">★ Needs Review Only (0)</button>
+          <button id="hideMasteredBtn" class="btn-ok" onclick="toggleHideMastered()">Hide Mastered (0)</button>
+        </div>
+        <button onclick="resetProgress()" style="color:var(--muted);font-size:0.8rem;">Reset Marks</button>
+      </div>
+    </div>
+
+    <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="status-bar">
+      <span id="progressText">Card 1 of 149</span>
+      <span id="masteryStats">Mastered: 0 / 149 (0%)</span>
+      <span id="OrderStatus">Order: Sequential</span>
+    </div>
+
+    <div class="card-scene" onclick="flipCard()">
+      <div class="card" id="flashcard">
+        <div class="card-face card-front">
+          <div class="badge-row">
+            <span id="frontTopic">Lecture 1-2</span>
+            <div class="badges-right">
+              <span id="frontFinalBadge" class="tag tag-final" style="display:none;">★ Final Focus</span>
+              <span id="frontTypeBadge" class="tag tag-def">Definition</span>
+              <span id="frontReviewBadge" class="review-tag" style="display:none;">Needs Review</span>
+              <span id="frontMasteredBadge" class="mastered-tag" style="display:none;">Mastered</span>
+            </div>
+          </div>
+          <div class="card-content" id="frontText"></div>
+          <div class="hint-box" id="hintBox"></div>
+          <div class="card-hint">Click card or press Space to flip &nbsp;•&nbsp; Press H for hint</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="badge-row">
+            <span id="backTopic">Answer</span>
+            <div class="badges-right">
+              <span id="backTypeBadge" class="tag tag-def">Definition</span>
+              <span id="backReviewBadge" class="review-tag" style="display:none;">Needs Review</span>
+              <span id="backMasteredBadge" class="mastered-tag" style="display:none;">Mastered</span>
+            </div>
+          </div>
+          <div class="card-content" id="backText"></div>
+          <div class="card-hint">Click card or press Space to flip back</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-bar">
+      <div class="nav-group">
+        <button onclick="prevCard()">← Previous</button>
+        <button onclick="nextCard()">Next →</button>
+        <button id="hintBtn" onclick="toggleHint(event)">Show Hint (H)</button>
+      </div>
+      <div class="nav-group">
+        <button id="markReviewBtn" onclick="toggleMarkCard()">★ Needs Review (M)</button>
+        <button id="markMasteredBtn" onclick="toggleMasteredCard()">✓ Mastered (K)</button>
+      </div>
+    </div>
+
+    <div class="shortcuts">
+      Shortcuts: <kbd>Space</kbd> Flip &nbsp;|&nbsp; <kbd>←</kbd> <kbd>→</kbd> Prev/Next &nbsp;|&nbsp; <kbd>H</kbd> Hint &nbsp;|&nbsp; <kbd>S</kbd> Shuffle &nbsp;|&nbsp; <kbd>R</kbd> Restart &nbsp;|&nbsp; <kbd>M</kbd> Needs Review &nbsp;|&nbsp; <kbd>K</kbd> Mastered
+    </div>
+  </div>
+
+  <script>
+    const ALL_CARDS = [
+  {
+    "lecture": "Lecture 1-2",
+    "type": "Compare",
+    "q": "Compare High-Level APIs vs. Low-Level APIs: what are the upsides and drawbacks of each?",
+    "a": "• High-Level APIs (e.g., SparkSQL, Keras):\n  + Upsides: Easier to use, faster to write, safer code.\n  - Drawbacks: Make hidden choices behind the scenes based on common assumptions — which can hurt speed if your task doesn't fit those assumptions.\n• Low-Level APIs (e.g., C++, raw CUDA):\n  + Upsides: Full control and flexibility to tune performance.\n  - Drawbacks: Harder to write, slower development, easier to make bugs.",
+    "hint": "Easy and safe (hidden defaults) vs. flexible and fast (harder to write).",
+    "id": 1,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 1-2",
+    "type": "Definition",
+    "q": "What is Scalability in simple terms?",
+    "a": "A system's ability to handle bigger workloads or more users smoothly as you add more hardware (like extra CPU cores, memory, disks, or servers).",
+    "hint": "Adding more hardware = handling more work.",
+    "id": 2,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 1-2",
+    "type": "Compare",
+    "q": "Compare Scaling Up (Vertical) vs. Scaling Out (Horizontal): upsides and limitations.",
+    "a": "• Scaling Up (one bigger, stronger server with more cores/RAM/faster SSDs):\n  + Upside: Simple to program — everything stays on one machine with no network.\n  - Limitation: Hits a hard physical and cost ceiling (you can only build a single server so big).\n• Scaling Out (a cluster of many regular servers working together):\n  + Upside: Cheaper at huge scale and can keep growing past single-machine limits.\n  - Limitation: Coordinating machines over a network creates bottlenecks, and for storage it becomes hard to track which machine holds which file.",
+    "hint": "One giant machine vs. many regular machines networked together.",
+    "id": 3,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 1-2",
+    "type": "Pros & Cons",
+    "q": "[Midterm Style] Why is 'speed-up' a misleading metric for comparing two systems, what metric is better, and what is the Golden Rule of scaling?",
+    "a": "• Why speed-up is misleading: Speed-up only compares a system to ITSELF (how much faster it gets as you add cores). It completely hides how fast the system was on 1 core (its base performance) and how much total hardware it wasted.\n  - Example: A slow system that gets 50× faster on 100 cores can still be slower than a well-written program running on 1 core!\n• Better Metrics: Actual Runtime, or COST (how many cores/resources a system needs just to beat a single-threaded program).\n• Golden Rule: Make one server as fast as possible FIRST, then scale out to multiple servers.",
+    "hint": "Speed-up ignores base performance; use Runtime or COST instead.",
+    "id": 4,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 1-2",
+    "type": "Definition",
+    "q": "What are the two main bottlenecks on a single server, and what big idea solves each?",
+    "a": "1. Moving data to the CPU → solved by Data Locality (keeping frequently used data close by in cache).\n2. Doing the actual math/work → solved by Parallelism (using multiple cores/threads at once).",
+    "hint": "Data movement (locality) vs. processing speed (parallelism).",
+    "id": 5,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 1-2",
+    "type": "Definition",
+    "q": "How is a CPU's Memory Hierarchy organized from fastest to slowest, and what is the big takeaway?",
+    "a": "From closest/fastest/smallest to farthest/slowest/largest:\n1. Registers (inside the CPU core)\n2. L1 Cache (tiny, split into instructions + data)\n3. L2 Cache (small, holds both)\n4. L3 Cache (shared across all cores on one CPU)\n5. Main Memory / RAM (big, shared across CPUs)\n6. SSD / Hard Disk / Network (huge, vastly slower)\n• Big Takeaway: Closer memory is dramatically faster, so systems cache recently used data in fast tiers and push unused data out to slower tiers.",
+    "hint": "Registers → L1 → L2 → L3 → RAM → Disk/Network (closer = smaller & way faster).",
+    "id": 6,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 1-2",
+    "type": "Compare",
+    "q": "Compare Temporal Locality vs. Spatial Locality, and explain what a Cache Line is.",
+    "a": "• Temporal Locality (Time): If you just used a piece of data, you will probably use that EXACT same data again very soon (like a loop variable).\n• Spatial Locality (Space): If you just used a piece of data, you will probably use its NEIGHBORS in memory next (like the next item in an array).\n• Cache Line: Whenever the CPU has to fetch data from RAM, it doesn't grab just 1 item — it grabs a whole small contiguous chunk of neighboring items together to take advantage of spatial locality.",
+    "hint": "Temporal = reuse soon in time; Spatial = use neighbors next in memory.",
+    "id": 7,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 1-2",
+    "type": "Follow Example",
+    "q": "[Midterm Exam Example] Given a 3×3 grid A = [[7, 4, 3], [12, 9, 15], [2, 6, 10]], how is it stored in memory under Row-Major vs. Column-Major order, and why does loop order `ikj` beat `ijk` in matrix multiplication?",
+    "a": "• Reading cells: `A[row][col]` always means row first, column second (e.g., `A[0][2] = 3`, `A[2][1] = 6`, `A[1][2] = 15`).\n• Row-Major memory (C/C++): Stores row by row → `7, 4, 3, 12, 9, 15, 2, 6, 10`.\n• Column-Major memory (exam example): Stores column by column → `7, 12, 2, 4, 9, 6, 3, 15, 10`.\n• Why `ikj` beats `ijk` in C++ (Row-Major): In `ijk`, the inner loop walks down a COLUMN of matrix B, jumping over memory and causing constant cache misses. In `ikj`, the inner loop walks smoothly across ROWS of B and C, hitting data already sitting in the cache line.\n• Caching Best Practice: Read data sequentially in order and avoid jumping around with pointers or lots of `if` branches.",
+    "hint": "Row-major = go across rows; Column-major = go down columns. Match your inner loop to the layout!",
+    "id": 8,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 3",
+    "type": "Compare",
+    "q": "How did the main computer bottleneck change from older disk-based systems to modern in-memory systems?",
+    "a": "• Older Systems: Disks were tiny/slow and RAM was small, so the main bottleneck was waiting for data to move from DISK into RAM.\n• Modern Systems: RAM is huge and cheap enough to hold entire datasets in memory, so the main bottleneck is now the CPU sitting idle waiting for data to travel from RAM into the CPU.",
+    "hint": "Old bottleneck = Disk → RAM; Modern bottleneck = RAM → CPU.",
+    "id": 9,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 3",
+    "type": "Pros & Cons",
+    "q": "What is Virtual Memory, what illusion does it give programmers, and what are its upsides for programmers vs. the OS?",
+    "a": "• What it is: An OS trick that gives every running program the illusion that it has its own private, nearly unlimited memory — even though physical RAM is actually shared and limited. Unused chunks get spilled onto disk/SSD (swap space).\n• Upside for Programmers: Your program can use more memory than physical RAM without you having to manually write code to save/load pieces from disk.\n• Upside for the OS: Keeps programs safely isolated from each other so one buggy program can't read or overwrite another program's memory.",
+    "hint": "Illusion of private & huge memory; no manual disk spilling for devs, safety/isolation for OS.",
+    "id": 10,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 3",
+    "type": "Definition",
+    "q": "What is a Virtual Memory Page, and what are the 3 upsides of moving memory in pages instead of single bytes?",
+    "a": "• Page: A fixed-size contiguous chunk of memory moved as one unit between RAM and disk.\n• 3 Upsides over moving 1 byte at a time:\n  1. Keeps the lookup table (Page Table) small instead of gigantic.\n  2. Disk reads/writes are much faster when grabbing one solid chunk at once.\n  3. Takes advantage of spatial locality (neighboring data comes along for free).",
+    "hint": "Smaller lookup table, faster disk I/O, and spatial locality.",
+    "id": 11,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 3",
+    "type": "Follow Example",
+    "q": "Walk through how Virtual-to-Physical Address Translation works, what happens on a Page Fault, and how pages get evicted when RAM is full.",
+    "a": "• Normal Translation (every virtual address = Page # + Offset inside the page):\n  1. Look up the Page # in the Page Table to find its real physical page in RAM.\n  2. Stick the original Offset onto that physical page to get the exact spot in RAM.\n• Page Fault (the Page Table says 'not in RAM'):\n  1. Check the Page Table to see where the page is stored on disk.\n  2. Ask the OS to read it from disk into RAM.\n  3. Update the Page Table to mark it 'in RAM' and resume the program.\n• Eviction (when RAM is full): Pick a page to kick out (approximating Least Recently Used by periodically resetting an 'accessed' bit and kicking out pages that stayed 0). Only write it back to disk if its 'modified/dirty' bit shows it changed.",
+    "hint": "Translate page # (keep offset); missing = Page Fault from disk; evict unaccessed pages, write back only if dirty.",
+    "id": 12,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 3",
+    "type": "Pros & Cons",
+    "q": "What are the MMU and TLB, why must address translation happen in hardware, and what is the tradeoff of the TLB being fully associative?",
+    "a": "• Why Hardware (MMU): Address translation happens on EVERY single memory access — doing it in software would slow computers to a crawl, so dedicated hardware (the Memory Management Unit) does it.\n• TLB (Translation Lookaside Buffer): A tiny, super-fast cache inside the MMU that remembers recent Page Table lookups so you don't have to check RAM twice.\n• Fully Associative TLB:\n  + Upside: Any translation can go in any slot, so entries never kick each other out due to slot conflicts.\n  - Drawback: Hardware has to check all slots at the exact same time, which is expensive and limits TLB size.",
+    "hint": "MMU = hardware translator; TLB = cache for translations (no conflicts, but expensive parallel check).",
+    "id": 13,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 3",
+    "type": "Definition",
+    "q": "In simple terms, what are CPU Pipelining, Out-of-Order Execution, and Speculation — and what kind of code do they love?",
+    "a": "• Pipelining: Assembly-line execution — working on multiple instructions at different stages at the same time.\n• Out-of-Order Execution: Running later instructions early if their data is already ready, instead of waiting on a stalled earlier instruction.\n• Speculation: Guessing which way an `if` branch will go and doing the work ahead of time (throwing the work away if the guess was wrong).\n• Best Code for CPUs: Straight-line sequential scans with very few `if` branches.",
+    "hint": "Assembly line, running ready work early, guessing branches — loves straight sequential scans.",
+    "id": 14,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 3",
+    "type": "Compare",
+    "q": "Compare Manual Memory Management (C/C++) vs. Garbage Collection (Java/Python), and explain how Generational GC works.",
+    "a": "• Manual (C/C++ `malloc`/`free`):\n  + Upside: Very fast, zero cleanup pauses.\n  - Drawbacks: Easy to cause memory leaks (forgetting to free) or dangling pointers (freeing too early and reading garbage).\n• Garbage Collected (Java/Python):\n  + Upside: Memory-safe (automatic cleanup, no dangling pointers).\n  - Drawback: Uses extra CPU time and pauses your program.\n• Generational GC (assumes most objects die young & old objects rarely point to young ones):\n  - Minor GC (Young Gen): Frequently pauses briefly, copies surviving young objects into a clean space, clears the rest, and promotes long-lived objects to Old Gen.\n  - Major GC (Old Gen): Rare, heavier pause that cleans and compacts old memory.",
+    "hint": "Speed vs. safety; Generational GC assumes most objects die young (fast Minor GC vs. heavy Major GC).",
+    "id": 15,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 3",
+    "type": "Pros & Cons",
+    "q": "Why is Garbage Collection a headache for big data systems, and what are 3 practical ways to reduce GC overhead?",
+    "a": "• Why it hurts Big Data: Processing millions of records creates millions of temporary objects, constantly filling Young Gen and triggering frequent 'stop-the-world' pauses that freeze servers and waste CPU.\n• 3 Practical Workarounds:\n  1. Reuse one object instead of creating millions (e.g., update fields of a single reusable row object while scanning a table).\n  2. Use simple primitive types (`int`, `int[]`) instead of heavy wrapper objects (`Integer`, `String`, `ArrayList`).\n  3. Use specialized primitive collection libraries (like `fastutil`).",
+    "hint": "Millions of objects → constant freeze pauses. Fix: reuse objects, use primitives, primitive libraries.",
+    "id": 16,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 4",
+    "type": "Definition",
+    "q": "What are Moore's Law and Dennard Scaling, and why did CPUs switch to Multicore instead of just making one core faster?",
+    "a": "• Moore's Law: We keep packing more and more transistors onto chips over time (now slowing down).\n• Dennard Scaling: For decades, shrinking transistors kept power density steady so chips didn't overheat — until it broke down around the mid-2000s.\n• Why Multicore Won: Doubling one core's clock speed causes heat and power use to skyrocket disproportionately (superlinearly). Using two slower cores instead gives similar total compute while only doubling heat (linearly).",
+    "hint": "Faster single core = exploding heat; multiple slower cores = manageable linear heat.",
+    "id": 17,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 4",
+    "type": "Definition",
+    "q": "What is the Memory Bandwidth Bottleneck in multicore CPUs, and what are the 2 ways caches help?",
+    "a": "• Bottleneck: All CPU cores have to share the same highway (memory bus) to talk to RAM, creating traffic jams.\n• 2 Ways Caches Help:\n  1. Faster answers for each core (lower latency).\n  2. Keeps traffic off the shared RAM highway so more cores can work smoothly at once (higher throughput).",
+    "hint": "Shared highway to RAM; caches cut both wait time and highway traffic.",
+    "id": 18,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 4",
+    "type": "Definition",
+    "q": "What does the MESI Cache Coherency Protocol do, and what is its big lesson for programmers?",
+    "a": "• Problem: Multiple cores have their own private caches — if Core 1 edits a value, Core 2's cached copy becomes outdated.\n• MESI Solution: Hardware labels every cache line as:\n  - Modified (only I have it, and I changed it)\n  - Exclusive (only I have it, unchanged)\n  - Shared (multiple cores have clean copies)\n  - Invalid (outdated — must re-fetch)\n• Big Lesson: Only UNCHANGED data can be shared freely. Writing to shared data invalidates everyone else's copy, so avoid having multiple cores constantly write to the same cache line.",
+    "hint": "Modified, Exclusive, Shared, Invalid — writing kicks out everyone else's copy.",
+    "id": 19,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 4",
+    "type": "Follow Example",
+    "q": "Slide Example: Explain 'False Sharing', and compare Write-Through vs. Write-Back caches.",
+    "a": "• False Sharing Example: Suppose Core 1 only writes to variable `x`, and Core 2 only reads variable `y`. Even though they don't share logical data, if `x` and `y` happen to sit right next to each other on the SAME cache line, Core 1's writes constantly mark Core 2's cache line Invalid! Both cores waste tons of time re-fetching data unnecessarily.\n• Write-Through Cache: Immediately saves every change down to RAM.\n• Write-Back Cache: Keeps changes in fast cache and only writes them back to RAM when that line gets kicked out.",
+    "hint": "Two unrelated variables sharing one cache line trigger constant cache invalidations.",
+    "id": 20,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 4",
+    "type": "Pros & Cons",
+    "q": "What is NUMA (Non-Uniform Memory Access), and what drawbacks/challenges does it create?",
+    "a": "• What it is: On big multi-CPU servers, each CPU socket has its own nearby 'local' RAM, and can also reach 'remote' RAM attached to other sockets.\n• Challenges:\n  1. Reading remote RAM is noticeably slower than reading local RAM.\n  2. Cache fights across sockets.\n  3. Uneven workload across sockets unless programs are smart about allocating memory locally.",
+    "hint": "Local RAM = fast, remote socket RAM = slow.",
+    "id": 21,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 4",
+    "type": "Compare",
+    "q": "Compare Processes vs. Threads, and define Critical Sections, Atomicity, Isolation, and Race Conditions in simple terms.",
+    "a": "• Processes: Separate programs with completely private memory; talk by sending messages.\n• Threads: Live inside the same process and SHARE memory (with their own private call stacks); coordinate via shared variables.\n• Critical Section: A chunk of code that reads/writes shared data.\n• Atomicity: Happens all-at-once or not at all.\n• Isolation: Runs as if no other thread is interfering.\n• Race Condition: A bug where two threads enter a critical section at the same time and unpredictable timing scrambles the final result.",
+    "hint": "Processes = private memory + messages; Threads = shared memory + locks to prevent race conditions.",
+    "id": 22,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 4",
+    "type": "Definition",
+    "q": "What is a Deadlock, what 4 conditions must all be true for it to happen, and what are 2 ways to avoid it?",
+    "a": "• Deadlock: Two or more threads freeze forever because each is waiting for a lock held by another.\n• 4 Required Conditions:\n  1. Mutual Exclusion (only one thread can hold a lock at a time).\n  2. Hold and Wait (a thread holds one lock while waiting for another).\n  3. No Preemption (nobody can forcibly take a lock away).\n  4. Circular Wait (Thread A waits on B, and B waits on A).\n• 2 Ways to Avoid It:\n  1. Always grab locks in the exact same agreed-upon global order.\n  2. Use built-in thread-safe data structures (like `ConcurrentHashMap`).",
+    "hint": "Exclusive + Hold & Wait + No Preemption + Cycle; fix by locking in one fixed order.",
+    "id": 23,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 4",
+    "type": "Follow Example",
+    "q": "Why do we need Serialization/Deserialization when sending data over a network or to a GPU, what is its drawback, and how do you serialize a Binary Tree?",
+    "a": "• Why Needed: Memory pointers only make sense inside ONE machine's RAM. To send an object across a network or over PCIe to a GPU, you must flatten it into a plain stream of bytes (Serialization) and rebuild it on the other side (Deserialization).\n• Drawback: Packing and unpacking objects burns lots of CPU time and often becomes a major bottleneck.\n• Binary Tree Example: Walk the tree using Depth-First Search (DFS) and write `-1` whenever you hit a missing (`null`) child so the receiver knows the exact shape to rebuild.",
+    "hint": "Pointers don't work on another computer/GPU; DFS + `-1` for empty spots rebuilds a tree.",
+    "id": 24,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 5",
+    "type": "Definition",
+    "q": "Explain the Fault → Error → Failure chain, and compare the 3 types of system failures.",
+    "a": "• Fault: The underlying root cause (e.g., a bug or flipped memory bit).\n• Error: Bad internal state inside the system (fault tolerance tries to catch errors before users see them).\n• Failure: The user actually sees wrong behavior or a crash.\n• 3 Failure Types:\n  1. Silent / Crash: The machine cleanly stops working (easiest to detect and recover from).\n  2. Non-Silent: Keeps running while silently spitting out corrupted/wrong answers (dangerous!).\n  3. Malicious (Byzantine): Actively tries to lie or break the system.",
+    "hint": "Root cause → bad internal state → visible breakage; Crash vs. Silent-Corruption vs. Malicious.",
+    "id": 25,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 5",
+    "type": "Compare",
+    "q": "How do systems catch hardware faults before they corrupt data, and what is the difference between a Bohrbug and a Heisenbug?",
+    "a": "• Catching Hardware Faults (so they don't become silent corruption):\n  - RAM bit flips → Parity bits / ECC memory.\n  - Disk/SSD corruption → Checksums & RAID.\n  - CPU faults → Machine Check Exceptions.\n• Software Bugs:\n  - Bohrbug: Predictable, repeatable bug — give it the same input and it breaks every time.\n  - Heisenbug: Sneaky, timing-dependent bug that disappears when you try to debug it — hard to fix, but easy to survive by simply RETRYING the task!",
+    "hint": "ECC/Checksums catch bad bits; Bohrbug = repeatable, Heisenbug = random timing (just retry!).",
+    "id": 26,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 5",
+    "type": "Definition",
+    "q": "Why are failures considered 'normal' in big clusters, and what do Fault Coverage and High Availability mean?",
+    "a": "• Scale = Constant Failures: Even if one server rarely crashes, when you run hundreds or thousands of servers together, SOMETHING is crashing all the time — so fault tolerance must be automatic, not manual.\n• Fault Coverage: How likely your system's assumptions about what can go wrong are actually true (never 100%).\n• Availability: The share of time a service stays up and working properly ('five nines' = almost zero downtime all year).",
+    "hint": "Thousands of machines = daily/hourly failures; coverage = do assumptions hold?",
+    "id": 27,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 5",
+    "type": "Pros & Cons",
+    "q": "What are the upsides and drawbacks of Replication, and why doesn't traditional NFS work for web-scale data?",
+    "a": "• Replication (keeping copies of data on multiple servers):\n  + Upsides: Survives server crashes and lets multiple users read in parallel.\n  - Drawback: If data changes (mutable), keeping all copies in sync requires extra coordination (read-only data needs none).\n• Why NFS fails at web scale: NFS just mounts one server's folder onto a client. Across thousands of servers, it has no single unified directory (clients wouldn't know which server holds a file) and cannot split one giant file across multiple machines.",
+    "hint": "Copies give safety + parallel reads, but keeping edits synced is hard; NFS can't span many servers.",
+    "id": 28,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 5",
+    "type": "Definition",
+    "q": "How do Write-Ahead Logging (WAL) and Checkpointing work together to survive crashes?",
+    "a": "• Write-Ahead Log (WAL): Before changing anything in memory, write a note of the change to a disk log. If the server crashes, replay the log from disk to restore everything.\n• Checkpointing: So the log doesn't grow forever and take hours to replay, periodically save a full snapshot of the current state to disk and clear the old log. After a crash, load the newest snapshot and replay only the small log written since then.",
+    "hint": "Write changes to disk log first + take periodic full snapshots so recovery stays fast.",
+    "id": 29,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 5",
+    "type": "Definition",
+    "q": "What are the 3 design goals of the Google File System (GFS), and why does web search fit GFS so well?",
+    "a": "• 3 Design Goals:\n  1. Store giant files split across many servers in large chunks.\n  2. Handle constant hardware crashes automatically on cheap everyday servers.\n  3. Optimize for high-throughput sequential reads and concurrent append-only writes (adding to the end of files, rarely editing the middle).\n• Web Search Fit: Web crawlers constantly append newly downloaded pages to huge files, and indexing jobs later read those files straight through from start to finish.",
+    "hint": "Giant chunked files, cheap-server fault tolerance, append-only + sequential scans.",
+    "id": 30,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 5",
+    "type": "Pros & Cons",
+    "q": "How does GFS's Leader–Chunkserver design avoid making the single Leader a bottleneck, and what are the upsides of using LARGE chunks?",
+    "a": "• Architecture: One Leader tracks metadata (directory & which chunks belong to which file); many Chunkservers store the actual chunk files.\n• Why Leader isn't a bottleneck: Heavy file data NEVER flows through the Leader! Clients ask the Leader where a chunk lives, then talk directly to the Chunkservers.\n• Upsides of Large Chunks:\n  1. Much less metadata, so it all fits in the Leader's fast RAM.\n  2. Clients can cache chunk locations and bother the Leader much less often.\n  3. Big sequential reads/writes amortize network setup and disk seek overhead.",
+    "hint": "Leader stays off the data path; big chunks = tiny metadata in RAM + fewer Leader requests.",
+    "id": 31,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 5",
+    "type": "Compare",
+    "q": "In GFS, what metadata does the Leader save to disk vs. keep only in RAM, and why?",
+    "a": "• Saved to Disk (and backed up externally): File/folder names, which chunk IDs belong to each file, and the Operation Log (WAL).\n• Kept ONLY in RAM: Which Chunkservers currently hold copies of each chunk.\n• Why: Chunkservers crash and change constantly. If the Leader restarts, it simply asks all the Chunkservers 'what chunks do you have?' (and tracks periodic heartbeats) instead of fighting to keep disk records up to date.",
+    "hint": "Filenames & log on disk; live chunk locations asked fresh from Chunkservers.",
+    "id": 32,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 5",
+    "type": "Follow Example",
+    "q": "Walk through the GFS Write Protocol step by step, and explain how it separates data flow from control flow.",
+    "a": "• Big Idea: Data travels down a chain of servers to maximize network speed (Data Flow), while one Primary replica picks the exact write order (Control Flow).\n• Steps:\n  1. Client asks Leader who the Primary is and where all replica copies live.\n  2. Leader replies with the locations.\n  3. Client streams the data from replica to replica in a pipeline chain (not directly to each one separately).\n  4. Once everyone has the data, Client tells the Primary 'go ahead and write it.'\n  5. Primary picks the exact order/offset, writes locally, and forwards that order to the Backups.\n  6. Backups apply the write in that same order and confirm to the Primary.\n  7. Primary tells the Client 'success!'",
+    "hint": "Pipeline data down the chain first → Primary picks order second → Backups confirm.",
+    "id": 33,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 5",
+    "type": "Pros & Cons",
+    "q": "[Midterm Exam Style] Under Weak Consistency (in general and in GFS), what restrictions must apps deal with, and why would a developer still choose it?",
+    "a": "• General Weak Consistency Restrictions (Midterm Rubric):\n  1. Newly written data might NOT show up immediately.\n  2. Reading data back might return OLD / STALE versions.\n• Extra GFS-Specific Caveat: Because failed concurrent appends are retried at new offsets, a GFS file can contain stretches of 'good' consistent data mixed with 'dirty' fragments or duplicates — so apps use checksums and record IDs to filter them out.\n• Why Choose It Anyway: WAY better performance! Much higher speed/throughput, lower latency, higher concurrency, and always available compared to strongly consistent systems that wait on heavy locks.",
+    "hint": "Restriction: delayed writes + stale reads (and GFS dirty/duplicate lines). Upside: much higher performance.",
+    "id": 34,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 6",
+    "type": "Definition",
+    "q": "What is a Key-Value Store, what is its simple API, and give 3 real-world examples from the slides.",
+    "a": "• Key-Value Store: A distributed dictionary storing `(key, value)` pairs in a flat namespace — much simpler to split across servers than nested folders in a file system.\n• API: Just `put(key, value)` and `get(key)`.\n• Examples:\n  - Amazon: Customer ID → profile, cart, order history.\n  - Facebook: User ID → profile, posts, photos, friends.\n  - iCloud: Movie ID → movie info and video file.",
+    "hint": "Flat distributed dictionary with `put` and `get`.",
+    "id": 35,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 6",
+    "type": "Follow Example",
+    "q": "[Midterm Exam Style] What goes wrong if you use basic `hash(key) mod N` (or a bad hash function) across servers, and how does Consistent Hashing on a ring fix it?",
+    "a": "• Problem with `hash(key) mod N`: If even ONE server joins or crashes, `N` changes — which changes the destination of almost EVERY key, forcing you to move nearly all data across the network!\n• Problem with a non-uniform hash: Keys and servers clump together in one region, overloading a few servers (hotspots).\n• Consistent Hashing Fix: Place both servers and keys uniformly around a circle (ring). Each key lives on the next server clockwise.\n  - Server Joins: Only takes its small slice of keys from its immediate clockwise neighbor.\n  - Server Leaves: Only hands its keys to its immediate clockwise neighbor.\n  - Result: Almost all other keys never move!",
+    "hint": "Mod N moves everything when N changes; ring hashing only affects one clockwise neighbor.",
+    "id": 36,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 6",
+    "type": "Compare",
+    "q": "Compare how Chord vs. Amazon Dynamo find the server that owns a key on the consistent hashing ring.",
+    "a": "• Chord: Each server only knows a small shortcut list ('finger table') of other servers, so finding a key takes multiple network hops around the ring.\n• Amazon Dynamo: Every server keeps a full map of the whole ring, so any server can jump straight to the right owner in ONE step ('zero-hop') — trading a bit more routing info for much lower latency.",
+    "hint": "Chord = multi-hop shortcuts; Dynamo = full map for direct 1-step lookup.",
+    "id": 37,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 6",
+    "type": "Compare",
+    "q": "Compare Sequential Consistency vs. Eventual Consistency.",
+    "a": "• Sequential Consistency: Every user/machine agrees on the EXACT same global order of reads and writes — clean and predictable, but slow because machines must constantly coordinate.\n• Eventual Consistency (used by Dynamo): Much looser — if people stop making edits, all copies will EVENTUALLY match. In the meantime, you might read stale data or get conflicting simultaneous writes, but it's super fast and always available.",
+    "hint": "One strict global timeline (slow) vs. 'everything catches up eventually' (fast).",
+    "id": 38,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 6",
+    "type": "Follow Example",
+    "q": "Conceptually, how do Quorum Protocols keep replicas consistent without needing every single server to respond?",
+    "a": "Suppose your data is copied onto N servers. A write waits for W servers to confirm, and a read checks R servers.\n• Rule 1 (Write + Write > N): Any two writes must overlap on at least one server, so the system can catch conflicting writes and put them in order.\n• Rule 2 (Write + Read > N): Every read must overlap with the newest write on at least one server, guaranteeing the read sees the latest version!",
+    "hint": "Make sure write sets overlap each other, and read sets always overlap the latest write set.",
+    "id": 39,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 6",
+    "type": "Follow Example",
+    "q": "How does Amazon Dynamo stay super fast and 'always writable' (like for shopping carts) using Hinted Handoff and Vector Clocks?",
+    "a": "• Hinted Handoff: If one of the preferred servers for a key is down during a write, Dynamo doesn't fail the user's cart update — it temporarily saves the write on a healthy backup server with a 'hint', and hands it back when the original server wakes up.\n• Vector Clocks & App Merging: Because temporary detours can cause two conflicting edits (like adding items to a cart on two phones), Dynamo uses Vector Clocks (like Git version history) to spot conflicts and lets the app merge them (e.g., keep the union of all cart items — better an extra item than losing a purchase!).",
+    "hint": "Backup server holds write with a 'hint' until recovery; Vector Clocks detect conflicts for app merging.",
+    "id": 40,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 6",
+    "type": "Compare",
+    "q": "Explain the CAP Theorem in simple terms: what are C, A, and P, and what choice must distributed systems make?",
+    "a": "• Consistency (C): Everyone always sees the exact same up-to-date data.\n• Availability (A): Every request gets a response (the service never refuses to answer).\n• Partition Tolerance (P): The system keeps running even when network cables/links split servers apart.\n• The Catch: You can pick at most TWO. Because network splits ALWAYS happen eventually in real distributed clusters, you must support P — so during a network split, you either:\n  - Pick C + P (stay accurate, but refuse some requests), OR\n  - Pick A + P (stay online like Dynamo, but risk stale/conflicting data).",
+    "hint": "Network splits happen, so during a split you choose Consistency (C+P) OR Availability (A+P).",
+    "id": 41,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 7",
+    "type": "Follow Example",
+    "q": "What is Batch Processing, and walk through how MapReduce builds a Web Search Inverted Index or Word Count.",
+    "a": "• Batch Processing: Gathering a giant pile of data and crunching it all together offline in bulk (e.g., building a search index of `<word, list of pages>` offline so live user searches are instant).\n• Word Count Walkthrough:\n  1. Map: Each mapper reads a chunk of text and outputs `(word, 1)` for every word it sees.\n  2. Shuffle: MapReduce moves and groups all matching words onto the same reducer.\n  3. Reduce: Each reducer gets `(word, [1, 1, 1, ...])`, adds them up, and saves `(word, total)` to GFS.",
+    "hint": "Map emits (word, 1) → Shuffle groups same words → Reduce totals them.",
+    "id": 42,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 7",
+    "type": "Follow Example",
+    "q": "[Midterm Exam Style] Walk through what happens in the 'Shuffle Phase' between Map and Reduce, and why it is the biggest performance bottleneck.",
+    "a": "• What happens: Mappers save their intermediate output onto their own LOCAL disks split by destination key. Once mappers finish, Reduce workers pull their assigned pieces over the network from every mapper's local disk and sort/group identical keys together.\n• Why it's the biggest bottleneck: Moving huge amounts of data over the network is slow. Smart scheduling (considering where intermediate files sit, network topology, bandwidth, and reducer speed) to MINIMIZE DATA MOVEMENT produces the biggest speedups.",
+    "hint": "Shuffle = matching keys to reducers over the network; minimizing network traffic is the #1 win.",
+    "id": 43,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 7",
+    "type": "Definition",
+    "q": "What 6 pieces of a MapReduce job can a user customize, and compare Single-Threaded Non-Blocking I/O vs. Leader-Follower architecture?",
+    "a": "• 6 Customizable Pieces: (1) Input Reader, (2) Map function, (3) Partition function (which reducer gets which key), (4) Compare function (sorting order), (5) Reduce function, (6) Output Writer.\n• Single-Threaded Async vs. Leader-Follower:\n  - Single-Threaded Non-Blocking: One thread juggling many slow disk/network requests asynchronously (complex to code).\n  - Leader-Follower (used by MapReduce): One Leader hands tasks out to many Workers that each do simple, straightforward blocking I/O in parallel.",
+    "hint": "Input, Map, Partition, Compare, Reduce, Output; one complex async thread vs. Leader + simple parallel Workers.",
+    "id": 44,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 7",
+    "type": "Pros & Cons",
+    "q": "What are the 3 big drawbacks/limitations of MapReduce, and when should you NOT use it?",
+    "a": "• 3 Drawbacks:\n  1. Stragglers at the Barrier: The Reduce stage can't finish until EVERY single Map task finishes, so one slow machine holds up the whole job.\n  2. Terrible for Iterative Jobs (like ML training): MapReduce throws away RAM state between steps and forces every round to write to and read back from slow disk/GFS.\n  3. Low-level API: Works directly on raw files with no database query optimizer or indexes.\n• When NOT to use it: Whenever your dataset fits comfortably in one machine's memory or a tiny cluster.",
+    "hint": "Slow straggler delays everyone, disk I/O every iteration for ML, no DB optimizer.",
+    "id": 45,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 7",
+    "type": "Compare",
+    "q": "In MapReduce, why are COMPLETED Map tasks re-run when a worker crashes, while COMPLETED Reduce tasks are NOT? Plus: what 3 rules must Leader Election obey?",
+    "a": "• Worker Crash:\n  - Map tasks (even completed ones!) MUST be re-run because their outputs were stored on that dead worker's LOCAL disk and are now unreachable.\n  - Completed Reduce tasks do NOT need re-running because their final answers were safely saved in distributed storage (GFS) — only in-progress Reduce tasks restart.\n• Leader Crash & Election: If the Leader crashes, workers must elect a new one obeying 3 rules:\n  1. Termination (finishes in finite time).\n  2. Uniqueness (picks exactly ONE leader).\n  3. Agreement (all workers agree on who it is).",
+    "hint": "Map output = local disk (lost on crash); Reduce output = GFS (safe). Election = Finish, Only 1, All Agree.",
+    "id": 46,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 8",
+    "type": "Compare",
+    "q": "[Midterm Exam Style] Compare Apache Spark vs. MapReduce: give a task where Spark crushes MapReduce and explain why.",
+    "a": "• Best Example Task: Iterative jobs like Machine Learning training or graph algorithms (PageRank) that loop over the same data many times.\n• Why MapReduce is slow: It has a rigid 2-step Map→Reduce structure and saves intermediate results to slow DISK after every single iteration.\n• Why Spark wins:\n  1. Keeps reusable datasets (RDDs) cached right in fast RAM between iterations — no disk writes!\n  2. Supports flexible multi-step graphs (DAGs) of operations.\n  3. Recovers lost partitions using Lineage without saving every intermediate step to disk.",
+    "hint": "Iterative ML: MapReduce hits disk every loop; Spark keeps RDDs in RAM + DAG + lineage.",
+    "id": 47,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 8",
+    "type": "Definition",
+    "q": "What is an RDD in Spark, and what are the roles of the Driver vs. Workers?",
+    "a": "• RDD (Resilient Distributed Dataset): A read-only (immutable) collection of data split into partitions across cluster machines. Created from files or by transforming earlier RDDs, and can be cached in RAM.\n• Driver: Runs your main program, builds the plan (DAG), hands tasks to workers, collects final results, and remembers how each RDD was built (lineage).\n• Workers: Long-running machines that store RDD partitions in RAM/disk and do the actual computation.",
+    "hint": "Immutable partitioned dataset; Driver = brain/planner, Workers = muscle/storage.",
+    "id": 48,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 8",
+    "type": "Compare",
+    "q": "Compare Spark Transformations vs. Actions (with examples), and explain Lazy Evaluation.",
+    "a": "• Transformations: Recipes that describe a new RDD from an old one without doing any work yet (e.g., `map`, `filter`, `flatMap`, `groupByKey`, `reduceByKey`, `join`, `union`).\n• Actions: Commands that actually kick off computation and return a result or save it (e.g., `count`, `collect`, `reduce`, `save`).\n• Lazy Evaluation: Spark waits until you call an Action before running anything, so it can look at the whole recipe first, combine steps, and avoid wasted work.",
+    "hint": "Transformations = build recipe lazily; Actions = actually cook it.",
+    "id": 49,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 8",
+    "type": "Compare",
+    "q": "Compare Narrow Dependencies vs. Wide Dependencies in Spark (and define Task, Stage, and Shuffle).",
+    "a": "• Task = one step on one partition; Stage = a group of tasks that need NO network talk; Shuffle = sending data across the network between stages (a barrier!).\n• Narrow Dependency (e.g., `map`, `filter`, `union`):\n  - Each parent partition feeds at most ONE child partition.\n  + Upside: Super fast! Runs locally in RAM inside the same Stage with NO network shuffle.\n• Wide Dependency (e.g., `groupByKey`, `reduceByKey`, `join`):\n  - Data from one parent partition must be split across MANY child partitions.\n  - Drawback: Slow! Forces a network Shuffle and starts a brand-new Stage.",
+    "hint": "Narrow = stays local in 1 stage (fast); Wide = network shuffle + new stage (slow).",
+    "id": 50,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 8",
+    "type": "Compare",
+    "q": "Compare Spark's two ways of recovering from crashes: RDD Lineage vs. Checkpointing (upsides, drawbacks, and when to use each).",
+    "a": "• RDD Lineage (remembering the recipe of transformations):\n  + Upside: Zero extra disk I/O during normal runs.\n  - Drawback: If a long chain of 100 steps breaks, rebuilding from scratch takes a while.\n  - Use for: Short jobs.\n• Checkpointing (saving an RDD snapshot to distributed disk):\n  + Upside: Fast crash recovery because it cuts the lineage chain short.\n  - Drawback: Adds disk-writing overhead during normal execution.\n  - Use for: Long-running, deeply iterative jobs.",
+    "hint": "Lineage = free while running, slow long recovery; Checkpointing = costs disk I/O, fast recovery.",
+    "id": 51,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 9",
+    "type": "Definition",
+    "q": "What is Stream Processing, and what 4 big questions come up when data never ends (and what solves each)?",
+    "a": "• Stream Processing: An 'always-on' system processing a continuous, never-ending flow of incoming events in real time.\n• 4 Big Questions → Solutions:\n  1. How do we group infinite events into chunks? → Windowing.\n  2. How do we put events in order? → Event Time vs. Processing Time.\n  3. How do we know all events up to time T have arrived? → Watermarks.\n  4. When should we output results (and fix late arrivals)? → Triggers.",
+    "hint": "Group=Windows, Order=Event/Processing Time, Done waiting?=Watermarks, Output=Triggers.",
+    "id": 52,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 9",
+    "type": "Compare",
+    "q": "Compare Event Time vs. Processing Time, and explain what a Watermark does.",
+    "a": "• Event Time: The timestamp when the event ACTUALLY happened (never changes, even if delayed on a shaky mobile network).\n• Processing Time: The clock time when your server finally receives and processes it (changes with network lag).\n• Watermark: A signal saying 'we believe we have received all events up to Event Time T.'\n  - Purpose 1: Tells the system when it's safe to close a window and compute the answer.\n  - Purpose 2: Separates 'late' data (still handled) from 'too-late' data (arrived after the watermark passed).",
+    "hint": "When it happened vs. when it arrived; Watermark = 'we're done waiting up to time T'.",
+    "id": 53,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 9",
+    "type": "Compare",
+    "q": "Compare the 3 types of Windows in Stream Processing (with simple everyday examples).",
+    "a": "1. Fixed Windows: Set time blocks with NO overlap (e.g., total sales every hour: 1–2pm, 2–3pm).\n2. Sliding Windows: Fixed length that slides forward in smaller steps, so windows OVERLAP (e.g., average traffic over the last 5 minutes, updated every 1 minute).\n3. Session Windows: Custom-length windows that start when a user becomes active and close after they go quiet for a timeout (e.g., one website browsing session).",
+    "hint": "Fixed = back-to-back blocks; Sliding = overlapping; Session = ends after user goes idle.",
+    "id": 54,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 9",
+    "type": "Follow Example",
+    "q": "Slide Examples: What is a Trigger, and compare the 3 ways to handle window state after a trigger fires (with each one's slide use case)?",
+    "a": "A Trigger decides WHEN to run a window's calculation. After firing, 3 options:\n1. Discard: Wipe the window clean; later arrivals start fresh.\n   - Slide Example: Simple word count.\n2. Accumulate: Keep the old data so late arrivals produce an updated, more accurate total.\n   - Slide Example: Updating a record in a database or key-value store.\n3. Accumulate & Retract: Remember what you sent earlier; when late data changes the answer, send a 'take-back' (retraction) for the old answer PLUS the new answer so downstream actions can undo mistakes.\n   - Slide Example: Flagging unpopular ads.",
+    "hint": "Discard (word count), Accumulate (DB update), Accumulate & Retract (unpopular ads).",
+    "id": 55,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 9",
+    "type": "Pros & Cons",
+    "q": "Compare the upsides and drawbacks of Stream Processing vs. Batch Processing.",
+    "a": "• Stream Processing Upsides:\n  + Near real-time answers as events happen (fraud alerts, live sensors, clickstreams).\n  + Doesn't need to pile up and store massive historical batches first (less storage/hardware).\n• Stream Processing Drawbacks:\n  - Tricky timing bugs (out-of-order events, late data, watermarks, retractions).\n  - Some calculations (like finding the exact median) are very hard on an endless stream.\n  - Often gives close approximations rather than 100% exact answers.",
+    "hint": "Real-time & less storage vs. messy out-of-order timing & approximate results.",
+    "id": 56,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 10",
+    "type": "Pros & Cons",
+    "q": "[Midterm Exam Style] Give 3 disadvantages of using a flat file instead of a DBMS, define Physical Data Independence, and give scenarios where a flat file IS the better choice.",
+    "a": "• Disadvantages of Flat Files (Midterm Rubric):\n  1. You must manually define and track the schema/format inside your code.\n  2. You must manually decide the exact byte layout on disk (no Physical Data Independence).\n  3. You must manually write custom read/write/query code for every new question.\n  4. You must manually handle multiple users accessing the file at once.\n• Physical Data Independence: Your app doesn't care how data is physically arranged on disk or indexed — the DBMS hides those details.\n• When a Flat File IS Better: (1) Tiny, unchanging data where running a whole DBMS is overkill; (2) When exact control over byte layout is critical for speed; (3) Simple file sharing between apps; (4) Huge sequential batch scans read straight from start to finish.",
+    "hint": "Flat file = manual schema, byte layout & queries; best for tiny static data, custom layouts, or straight sequential scans.",
+    "id": 57,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 10",
+    "type": "Compare",
+    "q": "What is a Database Index, and compare a Clustered Index vs. a Non-Clustered Index.",
+    "a": "• Index: A helper lookup structure (like the index at the back of a textbook) that lets a database jump straight to matching rows without scanning the whole table.\n• Clustered Index: Actually sorts and physically arranges the table's data pages on disk in index order. A table can have AT MOST ONE clustered index.\n• Non-Clustered Index: Leaves the table alone and just stores pointers to where rows live on disk. A table can have MANY non-clustered indexes.",
+    "hint": "Clustered = sorts the actual table on disk (max 1); Non-clustered = pointers to rows (many).",
+    "id": 58,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 10",
+    "type": "Compare",
+    "q": "Compare Hash Indexes, Binary Search Trees, and B+ Trees — including the main drawback of B+ Trees.",
+    "a": "• Hash Index: + Super fast exact lookups. - Unsorted (can't do range searches like 'age between 20 and 30') and hash collisions.\n• Binary Search Tree: + Sorted. - Awful on disk (too many random pointer hops, hard to rebalance).\n• B+ Tree: + Wide, shallow tree whose leaves match disk pages → awesome for fast range scans!\n  - Main Drawback (Update-in-Place Problem): Every insert/update has to read a disk page, edit it in place, and write it back (plus expensive page splits when full) — making heavy write workloads slow.",
+    "hint": "Hash = no ranges; BST = bad disk locality; B+ Tree = great reads/ranges, slow in-place writes.",
+    "id": 59,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 10",
+    "type": "Follow Example",
+    "q": "Compare a Log-Structured Merge Tree (LSMT) vs. a B+ Tree, and walk through how LSMT writes, compacts, and uses Bloom Filters to speed up reads.",
+    "a": "• Big Tradeoff vs. B+ Tree: LSMTs are WAY faster at WRITES (turning random edits into fast sequential disk appends), at the cost of slower READS.\n• Write Walkthrough:\n  1. New writes go straight into a fast sorted in-memory tree (Memtable).\n  2. When full, flush it sequentially to disk as a read-only sorted file (a Run at Level 0).\n  3. Compaction: Periodically merge older Runs sequentially into bigger sorted Runs at lower levels (keeping only the latest version of each key).\n• Read Walkthrough + Bloom Filters: Check Memtable first, then check Runs from newest to oldest. Each Run has a tiny Bloom Filter summary:\n  - If Bloom Filter says 'NO' → the key is 100% NOT there (skip reading that disk file!).\n  - If Bloom Filter says 'YES' → it's probably there (rare false positives allowed), so search the Run.",
+    "hint": "LSMT = fast sequential writes, slower reads; Bloom Filters let reads skip files that definitely lack the key.",
+    "id": 60,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 10",
+    "type": "Compare",
+    "q": "Compare ML Dataset Storage for Single-Node Multi-GPU (LMDB vs. HDF5) vs. Multi-Node Clusters (Parameter Servers & NVIDIA AIStore).",
+    "a": "• Single-Node Multi-GPU (datasets that fit on one machine's disk, e.g., MNIST):\n  - LMDB: Simple key-value store using memory-mapped files (no transaction log) — read speed scales smoothly as you add more GPUs reading at once.\n  - HDF5: Folder-and-file style container (Groups holding multidimensional array Datasets) accessed like normal file paths.\n• Multi-Node Multi-GPU (massive datasets too big for one server):\n  - Parameter Server: Central server holding shared model weights; workers pull weights, compute updates on local data shards, and push updates back.\n  - NVIDIA AIStore (AIS): Distributed storage whose speed scales linearly with number of disks, provides one shared namespace, shuffles shards locally without network traffic, and runs custom data transforms close to disk.",
+    "hint": "Single-node: LMDB (fast mmap KV) vs. HDF5 (folder-like arrays); Multi-node: Parameter Server & AIStore.",
+    "id": 61,
+    "finalFocus": false
+  },
+  {
+    "lecture": "Lecture 11",
+    "type": "Definition",
+    "q": "In a relational database, what are Relations, Tuples, Attributes, and the 3 Primitive Relational Operators?",
+    "a": "• Relation = Table; Tuple = Row; Attribute = Column.\n• 3 Primitive Operators (take table(s) in, output a new table):\n  1. Select: Filters ROWS that match a condition (e.g., `age > 25`).\n  2. Project: Filters COLUMNS to keep only the columns you want (e.g., only `name`).\n  3. Join: Combines rows from two tables that match a condition (an Equi-Join matches rows where two columns are EQUAL, like `student.sid = enroll.sid`).",
+    "hint": "Select = filter rows, Project = pick columns, Join = combine matching rows from 2 tables.",
+    "id": 62,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 11",
+    "type": "Follow Example",
+    "q": "Slide Example (`Student` & `Enrollment`): Walk through how Logical Plan Optimization speeds up finding all classes taken by 'John Smith'.",
+    "a": "• Query: Join `Student` and `Enrollment` on `sid`, keep only `name = 'John Smith'`, and show course IDs (`cid`).\n• Naive (Slow) Plan: Join EVERY student with EVERY enrollment first (huge intermediate table!), THEN filter for 'John Smith', THEN pick `cid`.\n• Optimized Plan: PUSH DOWN Select (and Project) so you filter `Student` down to ONLY 'John Smith' FIRST, and THEN join that tiny result with `Enrollment`.\n• Why it matters: Shrinking data BEFORE expensive Joins can give an exponential speedup! (The optimizer uses Catalog stats like histograms and distinct counts to pick the cheapest join order.)",
+    "hint": "Push Select/Filter DOWN below the Join so you join way fewer rows!",
+    "id": 63,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 11",
+    "type": "Definition",
+    "q": "Walk through the 5 stages of the DBMS Query Processing Pipeline and explain what the Catalog (Metadata) does.",
+    "a": "1. Parser: Reads your SQL text and turns it into an internal tree.\n2. Query Rewrite: Cleans it up (removes redundant filters, simplifies expressions, flattens nested subqueries).\n3. Query Optimizer (the hardest part!): Chooses join order, indexes, exact algorithms, memory budgets (and which server runs what in distributed DBs).\n4. Plan Refinement / Code Gen: Turns the chosen plan into low-level executable instructions.\n5. Query Execution Engine: Runs the plan on actual data — every operator shares a uniform Iterator interface.\n• Catalog (Metadata): The DB's encyclopedia used by Parser, Rewriter, and Optimizer — stores schemas, table/index locations, and data stats (min, max, histograms) to estimate costs.",
+    "hint": "Parse → Rewrite → Optimize → Code Gen → Execute (Iterators), all using the Catalog.",
+    "id": 64,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 11",
+    "type": "Compare",
+    "q": "Compare a Logical Query Plan vs. a Physical Query Plan (and how the Cost Model chooses the best physical plan).",
+    "a": "• Logical Plan: Abstract tree of WHAT to compute (Select, Project, Join) without saying HOW to run it.\n• Physical Plan: Adds exact HOW-TO instructions at every node:\n  - Access path: Full sequential file scan vs. using an index.\n  - Exact algorithm: e.g., Hash Join vs. Sort-Merge Join vs. GRACE Join.\n• Cost Model: Estimates how much Disk I/O and CPU work each candidate physical plan will take (using Catalog data stats + hardware specs like RAM & disk speed) and picks the cheapest one.",
+    "hint": "Logical = WHAT tree; Physical = HOW (scan vs. index + exact join algorithm picked by Cost Model).",
+    "id": 65,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 11",
+    "type": "Compare",
+    "q": "Compare the 4 Physical Join Algorithms (Nested Loop, Sort-Merge, Hash Join, GRACE Join): how each works and when to pick it.",
+    "a": "1. Nested Loop Join: Checks every row of table 1 against every row of table 2 (or uses an index for the inner loop).\n   - Best when: Data is small, OR the join condition isn't a simple equality (works for `<`, `>`, etc.).\n2. Sort-Merge Join: Sorts both tables by the join column, then zips them together in one pass.\n   - Best when: Your tables are ALREADY sorted on the join column.\n3. Hash Join: Builds an in-memory hash table of the smaller table, then probes it with rows from the other table.\n   - Best when: An equi-join whose hash table FITS IN RAM.\n4. GRACE Join: Hash-partitions both tables into buckets saved to disk, then loads and hash-joins one bucket pair at a time in RAM.\n   - Best when: An equi-join whose hash table is TOO BIG for RAM.",
+    "hint": "Nested = small/non-equality; Sort-Merge = already sorted; Hash = fits in RAM; GRACE = too big for RAM.",
+    "id": 66,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 11",
+    "type": "Pros & Cons",
+    "q": "What are the upsides and main caveat of using a Relational DBMS instead of building your own storage?",
+    "a": "• Upsides: Separates storage details from app code, reuses decades of query optimization & indexing tech ('don't reinvent the wheel'), supports complex queries, and gives built-in reliability and scaling.\n• Caveat / Drawback: Still requires skilled database administration (and can be overkill for tiny simple files).",
+    "hint": "Stand on shoulders of giants (fast queries + reliability), but still needs expert admin.",
+    "id": 67,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 12",
+    "type": "Definition",
+    "q": "What is SparkSQL, what is a Schema, and what is a Spark DataFrame?",
+    "a": "• SparkSQL: Adds SQL queries and automatic query optimization on top of Spark's distributed engine for structured data.\n• Schema: A formal description of tabular data — column names, data types, and whether values can be empty (nullable).\n• DataFrame: A distributed table with a known schema (like an RDBMS table or Pandas DataFrame), evaluated LAZILY (nothing runs until an output action like `count` or `save`), stored physically as columnar RDDs.",
+    "hint": "Spark + SQL; Schema = names/types/nullability; DataFrame = lazy distributed table.",
+    "id": 68,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 12",
+    "type": "Compare",
+    "q": "Compare Spark DataFrames (SparkSQL) vs. Low-Level Spark RDDs (like the slide `dept` average age example).",
+    "a": "• Slide Example: Computing average age per department takes 1 clean readable DataFrame line (`groupBy('dept').avg('age')`) instead of ugly manual RDD `map` → `reduceByKey` → `map` tuple math.\n• 3 Big Upsides of DataFrames over RDDs:\n  1. Much cleaner high-level relational API (`select`, `where`, `join`, `groupBy`).\n  2. Automatic query optimization via Catalyst (plain RDD user code is a black box Spark can't optimize!).\n  3. Columnar physical storage → faster scans and much better compression.",
+    "hint": "Cleaner API + Catalyst can optimize it + columnar storage vs. opaque black-box RDDs.",
+    "id": 69,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 12",
+    "type": "Follow Example",
+    "q": "Slide Example (Peter/Kris/Meghan/Hope table): Compare Row Store vs. Column Store — how they store the same table, plus upsides and drawbacks for analytics (OLAP).",
+    "a": "• Example Table (Name, Hair Color, City, Favorite Ice Cream — lots of blanks/NULLs):\n  - Row Store (e.g., MySQL): Stores one person's whole row together: `{Peter, Brown, Boston, Vanilla}, {Kris, NULL, Boston, NULL}, ...`\n  - Column Store (e.g., Redshift, BigQuery, SparkSQL): Stores each column together: `{Peter, Kris, Meghan, Hope}, {Brown, NULL, NULL, Black}, ...`\n• Why Column Store Wins for Analytics (OLAP): Analytical tables have tons of columns and blanks, and queries usually only read 1–2 columns.\n  + Upside 1: Skips reading all untouched columns → much faster scans & aggregations.\n  + Upside 2: Compresses way better (similar values & NULLs sit together).\n  - Drawback: Slower/more expensive when you need to rebuild entire rows.",
+    "hint": "Column Store = fast column reads & great compression for OLAP; drawback = costly row rebuilding.",
+    "id": 70,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 12",
+    "type": "Follow Example",
+    "q": "What is SparkSQL's Catalyst Optimizer, and walk through how it simplifies `x + (1 + 2)` using Trees, Rules, and Fixed Point?",
+    "a": "• Catalyst: A general tree-rewriting engine used across every stage of SparkSQL.\n• How it works:\n  - Represents queries and math as Trees.\n  - Applies pattern-matching Rules that spot and simplify subtrees.\n  - Fixed Point: Keeps re-applying rule batches until the tree stops changing.\n• Slide Example `x + (1 + 2)`:\n  - Tree: `Add(Attribute(x), Add(Literal(1), Literal(2)))`.\n  - Constant-folding rule spots two plain numbers being added (`1 + 2`) and replaces that branch with `Literal(3)` → final tree is `Add(Attribute(x), Literal(3))`.",
+    "hint": "Trees + pattern-matching rules repeated until nothing changes (Fixed Point); `1+2` folds into `3`.",
+    "id": 71,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 12",
+    "type": "Follow Example",
+    "q": "Walk through the 4 stages of SparkSQL Query Execution from SQL/DataFrame all the way down to RDDs.",
+    "a": "1. Analysis: Checks the Catalog to fill in missing info (verifies table/column names exist and finds their data types) → turns Unresolved Logical Plan into a Resolved Logical Plan.\n2. Logical Optimization: Runs rule-based shortcuts like constant folding and pushing filters (`WHERE`) down early → Optimized Logical Plan.\n3. Physical Planning: Maps logical steps to real Spark RDD implementations (e.g., Sort-Merge Join, Parquet Scan), uses a Cost Model to pick the best plan, and pushes filters down to the file reader.\n4. Code Generation: Compiles expression trees directly into fast Java bytecode so Spark doesn't waste time walking trees for every single row.",
+    "hint": "1. Analysis (Catalog) → 2. Logical Opt → 3. Physical Plan (Cost Model) → 4. Code Gen (fast bytecode).",
+    "id": 72,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 12",
+    "type": "Compare",
+    "q": "Compare SparkSQL vs. Dedicated Databases (DBMSs): what are the main upside and drawback of SparkSQL?",
+    "a": "• SparkSQL Upside (Convergence): Lets you run SQL queries, data cleaning, AND machine learning all inside ONE platform — no slow copying of giant datasets back and forth between separate tools.\n• SparkSQL Drawback (API Overhead): Every database operator has to be built on top of DataFrames/RDDs, which limits low-level flexibility and adds overhead.\n• Bottom Line: Dedicated DBMSs are still better for purely relational database workloads.",
+    "hint": "All-in-one convergence (no moving data) vs. extra RDD/DataFrame overhead.",
+    "id": 73,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 13",
+    "type": "Compare",
+    "q": "Define Machine Learning (Task, Performance, Experience) and compare Supervised vs. Unsupervised learning.",
+    "a": "• Definition: A program learns from Experience (E = dataset) if its Performance (P = accuracy/error metric) on a Task (T = classification, regression, translation, etc.) improves with more data — great for tasks too complex to hand-code.\n• Supervised Learning: Data comes with answer labels `(features, label)` — e.g., classification, regression.\n• Unsupervised Learning: Unlabeled data; the model discovers underlying patterns or groupings — e.g., clustering, denoising.",
+    "hint": "Improves on Task T (measured by P) using Experience E; labeled vs. unlabeled data.",
+    "id": 74,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 13",
+    "type": "Compare",
+    "q": "Compare Optimization vs. Machine Learning, and explain Underfitting, Overfitting, and the Generalization Gap.",
+    "a": "• Optimization: Just tries to get the lowest error on the TRAINING data you already have.\n• Machine Learning: Cares about GENERALIZATION — doing well on brand-new, unseen TEST data.\n• Underfitting: Model is too simple, so even its training error is high.\n• Overfitting: Model memorizes training noise — super low training error, but bad test error (a big Generalization Gap).\n• Goal: Small training error AND a small gap between training and test error.",
+    "hint": "Training error vs. unseen test error; underfit = too simple, overfit = memorized training data.",
+    "id": 75,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 13",
+    "type": "Compare",
+    "q": "Compare Representative Capacity vs. Effective Capacity, and explain Occam's Razor in ML.",
+    "a": "• Capacity: How complex of a pattern a model is capable of fitting.\n• Representative Capacity: All the functions a model architecture COULD theoretically represent (e.g., straight lines vs. curved quadratics vs. wild squiggles).\n• Effective Capacity: What the training algorithm can ACTUALLY find in practice — always smaller than representative capacity because optimization isn't perfect.\n• Occam's Razor: If two models explain the data equally well, pick the SIMPLER one (hits the sweet spot between underfitting and overfitting).",
+    "hint": "Theoretical capability vs. what training actually finds; simplest model that works wins.",
+    "id": 76,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 13",
+    "type": "Compare",
+    "q": "Compare Parameters vs. Hyperparameters, explain Regularization, and explain why we split data into Train, Validation, and Test.",
+    "a": "• Parameters: Learned automatically during training (like neural network weights).\n• Hyperparameters: Settings YOU pick that control how learning behaves (like polynomial degree or regularization strength).\n• Regularization (e.g., Weight Decay): Adds a penalty for overly complex/large weights to discourage overfitting.\n• Dataset Split: Train on Training set → tune Hyperparameters using the Validation set (or k-fold cross-validation) → check final honest performance ONLY on the held-out Test set.",
+    "hint": "Parameters = learned weights; Hyperparameters = your knobs tuned on validation data.",
+    "id": 77,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 13",
+    "type": "Compare",
+    "q": "Compare Gradient Descent (GD) vs. Stochastic Gradient Descent (SGD), and explain why smooth cost functions matter.",
+    "a": "• Gradient Descent: Gradually lowers error by taking small steps downhill (opposite the slope/gradient). Requires a 'smooth' (differentiable) cost function so the slope exists everywhere.\n• Full GD: Calculates the exact slope using the ENTIRE dataset for every single step — way too slow for big data.\n• SGD (Stochastic Gradient Descent): Estimates the slope using just a small random mini-batch of samples per step — much faster and the standard way to train big ML models.",
+    "hint": "Walk downhill on error; GD checks all data per step, SGD estimates from a small mini-batch.",
+    "id": 78,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 13",
+    "type": "Compare",
+    "q": "Why Deep Learning over Traditional ML? Compare the 3 major deep learning architectures (MLP, CNN, RNN).",
+    "a": "• Traditional ML vs. Deep Learning: Traditional ML makes humans manually hand-craft input features; Deep Learning stacks layers that automatically learn useful features straight from raw data (like pixels).\n• 3 Major Architectures:\n  1. Feedforward Networks (MLPs): Stacked layers passing data strictly forward (no loops), applying weights + non-linear activations like ReLU (turns negatives to 0).\n  2. Convolutional Neural Networks (CNNs): Feedforward nets built mostly of convolutional layers — dominant in image recognition.\n  3. Recurrent Neural Networks (RNNs): Have feedback loops carrying memory forward across sequences (like predicting the next word in a sentence).",
+    "hint": "Automatic vs. manual features; MLP (straight ahead), CNN (images/filters), RNN (loops for sequences).",
+    "id": 79,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 13",
+    "type": "Compare",
+    "q": "Compare a Fully Connected (FC) Layer vs. a Convolutional Layer, and explain what a Pooling Layer does.",
+    "a": "• Fully Connected Layer: Connects EVERY input to EVERY output — needs massive numbers of weights and ignores nearby spatial patterns.\n• Convolutional Layer: Uses two smart tricks:\n  1. Spatial Locality: Only looks at a small neighborhood of nearby pixels at a time.\n  2. Weight Sharing: Slides the exact SAME tiny filter weights across the whole image → dramatically fewer parameters!\n• Pooling Layer (e.g., Max Pooling): Shrinks the image/feature map down (for example, keeping only the single largest number out of each 2×2 patch) to cut size and compute.",
+    "hint": "Conv = local patch + shared sliding filter; Pooling = shrinks size by summarizing small patches.",
+    "id": 80,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 13",
+    "type": "Follow Example",
+    "q": "Slide Timeline: What key new idea did each landmark CNN introduce (LeNet → AlexNet → GoogLeNet → Inception BN → ResNet)?",
+    "a": "1. LeNet: The original classic CNN recipe (Conv → Pool → Flatten → FC → Softmax).\n2. AlexNet: Proved deep CNNs at ImageNet scale on GPUs; popularized ReLU and Dropout.\n3. GoogLeNet (Inception): Parallel multi-size branches (running small & large filters side-by-side and concatenating them, using 1×1 convs to shrink dimensions).\n4. Inception BN: Added Batch Normalization.\n5. ResNet: Added Residual Skip Connections so much deeper networks could finally train.",
+    "hint": "LeNet(basics) → AlexNet(GPU/ReLU/Dropout) → GoogLeNet(branches) → BN → ResNet(skip links).",
+    "id": 81,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 13",
+    "type": "Definition",
+    "q": "In simple terms, how do Dropout, Batch Normalization, and Residual Skip Connections work, and what problem does each solve?",
+    "a": "• Dropout: Randomly turns off a chunk of neurons during training (at test time, keeps all neurons and scales outputs down). Solves: OVERFITTING (forces the network not to rely on any single neuron).\n• Batch Normalization: Rescales each mini-batch's activations to have clean zero mean / unit spread, then learns a stretch & shift. Solves: SLOW/UNSTABLE TRAINING (lets you use bigger learning rates and worry less about initialization).\n• Residual Skip Connections (ResNet): Lets a block add its original input straight to its output (`output = input + layer(input)`). Solves: VANISHING GRADIENTS in very deep networks.",
+    "hint": "Dropout = fights overfitting; BatchNorm = speeds up training; Skip Connections = fixes vanishing gradients.",
+    "id": 82,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 14",
+    "type": "Definition",
+    "q": "What are the 3 layers of a typical Deep Learning System Stack?",
+    "a": "1. User API (top): High-level programming tools and automatic gradient calculation.\n2. System Components (middle): Optimizing computation graphs and scheduling parallel work.\n3. Architecture (bottom): Low-level GPU kernels and hardware accelerators.",
+    "hint": "User API → System Components → Hardware Architecture.",
+    "id": 83,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 14",
+    "type": "Definition",
+    "q": "In a TensorFlow Computation Graph, what are Nodes, Edges (Tensors), Variables, and Placeholders?",
+    "a": "• Nodes (Operations): Individual steps of work (like `MatMul`, `Add`, `ReLU`).\n• Edges (Tensors): Multi-dimensional arrays flowing between operations. (Note: TF tensors are always DENSE, so users must handle sparse data manually.)\n• Variables: Stateful nodes that hold and remember model weights across training steps.\n• Placeholders: Empty input slots (for training data & labels) filled in each time the graph runs.",
+    "hint": "Nodes = ops, Edges = dense tensors, Variables = saved weights, Placeholders = fed inputs.",
+    "id": 84,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 14",
+    "type": "Compare",
+    "q": "Compare TensorFlow v1 (Deferred Graph Execution) vs. TensorFlow v2 (Eager Execution + Keras): upsides and drawbacks.",
+    "a": "• TensorFlow v1 (Deferred / Graph-first):\n  - You build the entire computation graph first, optimize it, then run it inside a `Session` (just like Spark's lazy DAG).\n  + Upside: Easy to optimize the whole graph before running.\n  - Drawback: Painful to debug because you can't easily inspect values line-by-line (the big reason developers loved PyTorch).\n• TensorFlow v2 (Eager + Keras):\n  - Evaluates every line immediately without pre-building a static graph, plus uses Keras as a friendlier high-level API.\n  + Upside: Much easier to debug and inspect as you build.",
+    "hint": "v1 = build whole graph first (hard to debug); v2 = run immediately (easy to debug, like PyTorch).",
+    "id": 85,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 14",
+    "type": "Follow Example",
+    "q": "Slide Walkthrough (Automatic Differentiation / 2-Layer Network): Conceptually trace the Forward Pass, Error, Backward Pass (Chain Rule), and Weight Update.",
+    "a": "1. Forward Pass: Push inputs forward through weighted sums and activations (like sigmoid) to get the network's guesses.\n2. Error Calculation: Compare the guesses to the real target answers to measure total error.\n3. Backward Pass (Backprop + Chain Rule): Work backwards from the error to figure out how much each weight was to blame for the mistake. Crucial efficiency trick: inner layers REUSE the gradient pieces already computed by outer layers instead of starting over!\n4. Weight Update: Nudge every weight slightly in the opposite direction of its gradient so the error drops on the next pass.",
+    "hint": "Forward = guess & measure error; Backward = assign blame via Chain Rule (reusing work); Update = nudge weights.",
+    "id": 86,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 14",
+    "type": "Compare",
+    "q": "How do Machine Learning system terms map to Database (DBMS) terms?",
+    "a": "They are basically the same ideas with different names!\n• Computation Graph ↔ Query Plan\n• Op ↔ Logical Operator\n• Kernel ↔ Physical Operator\n• Graph Optimizer ↔ Query Optimizer\n• IR (Intermediate Representation) ↔ Logical Query Plan\n• Execution Graph ↔ Physical Query Plan\n• Runtime Executor ↔ Execution Engine",
+    "hint": "Op = Logical, Kernel = Physical, IR = Logical Plan, Execution Graph = Physical Plan.",
+    "id": 87,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 14",
+    "type": "Definition",
+    "q": "How do TensorFlow Queues and Asynchronous Execution enable parallelism during training?",
+    "a": "• Queues: Act like conveyor belts between stages (blocking if full or empty) — e.g., file readers and decoders load & preprocess upcoming training batches into an Example Queue while the GPU is busy training.\n• Smart Subgraph Execution: When you ask TensorFlow to run an op, it prunes the graph to ONLY the necessary steps and runs subgraphs asynchronously in parallel, letting multiple mini-batches flow smoothly at once.",
+    "hint": "Queues act as conveyor belts decoupling data loading from GPU training; subgraphs run asynchronously.",
+    "id": 88,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 15",
+    "type": "Compare",
+    "q": "Compare Training vs. Inference, and explain why we compress deep learning models.",
+    "a": "• Training (Data → Model): Heavy and expensive, done offline with looser speed limits.\n• Inference (Data + Model → Prediction): Cheaper per request, but has STRICT real-time latency, battery, and cost limits — because 'the end goal of ML is inference!'\n• Why Compress Models: Cut serving latency and cost, fit models onto tiny edge/mobile devices, and run cleanly on available hardware.",
+    "hint": "Training = heavy offline work; Inference = strict real-time speed/cost limits.",
+    "id": 89,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 15",
+    "type": "Definition",
+    "q": "What are the 4 main Model Compression techniques in the taxonomy (and briefly define Tensor Decomposition & Knowledge Distillation)?",
+    "a": "Besides designing a small model from scratch, you can compress an existing model via:\n1. Pruning (Sparsification): Zero out unimportant weights/connections.\n2. Quantization: Use fewer bits per number.\n3. Tensor Decomposition: Factorize one huge weight matrix/tensor into a chain of smaller matrices (then fine-tune to recover accuracy).\n4. Knowledge Distillation: Train a small 'Student' model to copy the smoothed 'soft' probability outputs of a big pre-trained 'Teacher' model (e.g., DistilBERT kept almost all of BERT's ability while being much smaller and faster).",
+    "hint": "Prune, Quantize, Decompose (split matrices), Distill (Teacher → Student).",
+    "id": 90,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 15",
+    "type": "Definition",
+    "q": "What is Pruning, and why does shrinking a model save SO much energy (the CMOS energy chart takeaway)?",
+    "a": "• Pruning: Setting unimportant weights or connections to zero so the model takes less storage and can skip zero-multiplies during inference.\n• Big Energy Takeaway: Fetching a number from main memory (DRAM) burns THOUSANDS of times more energy than doing a simple add or multiply! So shrinking a model enough to stay in fast on-chip cache/SRAM instead of hitting DRAM delivers massive battery and energy savings.",
+    "hint": "Memory access (DRAM) costs thousands of times more energy than simple math!",
+    "id": 91,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 15",
+    "type": "Definition",
+    "q": "What are the 4 design choices when Pruning a neural network?",
+    "a": "1. What to prune? Unstructured (single weights) vs. Structured (whole neurons/filters); Local (same % per layer) vs. Global (% across whole network).\n2. How to pick what to cut? Magnitude (cut smallest weights), gradient-based, learned, or information-based.\n3. When to prune? Before training (research area), During training (using regularization), or After training (usually drops accuracy, so you must retrain/fine-tune).\n4. How often? One-Shot (cut everything at once) vs. Iterative (cut a bit → fine-tune → repeat — keeps way better accuracy at high sparsity).",
+    "hint": "What, How, When, How Often (Iterative beats One-Shot).",
+    "id": 92,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 15",
+    "type": "Compare",
+    "q": "Compare Unstructured Pruning vs. Structured Pruning: upsides and drawbacks of each.",
+    "a": "• Unstructured Pruning (cutting individual scattered weights):\n  + Upside: Higher compression ratio (can remove tons of weights without hurting accuracy).\n  - Drawback: Hard to actually make inference FASTER on normal hardware because skipping irregular scattered zeros breaks neat matrix math.\n• Structured Pruning (cutting entire neurons, columns, filters, or channels):\n  + Upside: Immediately translates to real inference speedups because the remaining matrices are still neat, smaller dense grids.\n  - Drawback: Lower compression ratio (cutting whole chunks hurts accuracy sooner).",
+    "hint": "Unstructured = smaller size, hard to speed up; Structured = real speedup, less compression.",
+    "id": 93,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 15",
+    "type": "Follow Example",
+    "q": "Explain the Lottery Ticket Hypothesis in simple terms, how Iterative Magnitude Pruning (IMP) finds 'winning tickets', and what happens if you randomly reinitialize the weights.",
+    "a": "• Lottery Ticket Hypothesis: Hidden inside a big randomly-initialized dense network is a tiny sparse subnetwork ('winning ticket') that — if trained by itself starting from its ORIGINAL initial weights — can match or beat the full dense network in the same or fewer training steps!\n• How IMP finds it: Initialize → Train → Prune weakest weights → Reset surviving weights back to their ORIGINAL start values → Repeat.\n• Key Slide Insight: If you randomly REINITIALIZE those surviving weights to brand-new random numbers instead of resetting to their originals, accuracy drops badly — the original starting weights really matter! (For bigger/deeper nets, tuning/warming up the learning rate is also essential.)",
+    "hint": "Original starting weights are the magic lottery ticket — random re-init hurts accuracy!",
+    "id": 94,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 15",
+    "type": "Compare",
+    "q": "For deeper networks (like ResNet-50), compare Weight Rewinding vs. Learning Rate Rewinding vs. Fine-Tuning.",
+    "a": "• Weight Rewinding: Instead of resetting weights all the way back to step 0 (which fails on very deep nets), rewind surviving weights to an EARLY point in training — stabilizes pruning and recovers full accuracy.\n• Learning Rate Rewinding: Keep the current trained weights as-is after pruning, and ONLY rewind the learning rate schedule — matches or BEATS Weight Rewinding!\n• Standard Fine-Tuning: Just keep training with a tiny learning rate — performs noticeably worse than both rewinding methods.",
+    "hint": "LR Rewinding ≥ Weight Rewinding >> standard Fine-Tuning.",
+    "id": 95,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 16",
+    "type": "Pros & Cons",
+    "q": "What is Quantization, what are its upsides and drawbacks, and what are its 3 granularities (Scalar, Vector, Product)?",
+    "a": "• Quantization: Representing numbers with fewer bits (like shrinking 32-bit floats down to 8-bit or 4-bit integers).\n• Upsides: Smaller model size, less memory bandwidth & energy, and faster math (integer math beats float math, especially on GPU Tensor Cores).\n• Drawbacks: Rounding errors can hurt accuracy, and converting back/forth adds overhead.\n• 3 Granularities:\n  1. Scalar: Quantize each single number individually.\n  2. Vector: Group whole vectors into clusters (k-means) and store cluster IDs.\n  3. Product: Chop a long vector into smaller sub-vectors and replace each piece with its nearest cluster ID.",
+    "hint": "Fewer bits = smaller, greener, faster, but risks accuracy loss; Scalar vs. Vector vs. Product.",
+    "id": 96,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 16",
+    "type": "Definition",
+    "q": "In simple conceptual terms, what do Scale and Zero Point do in quantization, and why does Zero Point need to be an exact integer?",
+    "a": "• Scale: Stretches or shrinks the original floating-point range so it fits into your smaller integer range.\n• Zero Point: Shifts the range left or right so it lines up properly.\n• Why Zero Point must be an exact integer: Neural networks use exact `0` constantly (like zero-padding in CNNs and ReLU outputs). Rounding Zero Point to an integer guarantees that floating-point `0.0` maps to an EXACT integer with zero error!",
+    "hint": "Scale = stretch/shrink, Zero Point = shift so real 0 has zero rounding error.",
+    "id": 97,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 16",
+    "type": "Compare",
+    "q": "Slide Example (ReLU output): Compare Symmetric Quantization vs. Asymmetric Quantization — upsides and drawbacks of each.",
+    "a": "• Symmetric Quantization (Zero Point = 0; centers the range evenly around zero):\n  + Upside: Simpler and faster math (no extra zero-point offset terms to juggle).\n  - Drawback: Wastes half of your integer range if numbers are lopsided — for example, ReLU outputs are ALL non-negative (≥ 0), so the entire negative half of a symmetric range sits completely empty!\n• Asymmetric Quantization (Zero Point ≠ 0; stretches cleanly from actual min to actual max):\n  + Upside: Uses 100% of the available integer range for better precision.\n  - Drawback: Extra zero-point math adds complexity and runtime overhead.",
+    "hint": "Symmetric = simpler but wastes half the range on ReLU (≥0); Asymmetric = full range, extra offset work.",
+    "id": 98,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 16",
+    "type": "Definition",
+    "q": "In Quantized Matrix Multiplication, how do systems keep runtime fast despite all the extra scale and zero-point terms?",
+    "a": "When you expand quantized matrix multiplication, several extra terms depend ONLY on the fixed model weights and biases (never on the live input).\n• Smart Trick: Precompute all those weight-only constant terms OFFLINE ahead of time! At runtime, the heavy lifting stays pure, super-fast integer matrix multiplication (ideal for SIMD and Tensor Cores).",
+    "hint": "Precompute fixed weight/bias offset terms offline; run pure fast integer math live.",
+    "id": 99,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 16",
+    "type": "Compare",
+    "q": "Compare Dynamic Quantization vs. Static Integer Quantization vs. Quantization-Aware Training (QAT) — data needed, upsides, and drawbacks.",
+    "a": "• Dynamic PTQ (no data needed):\n  - Doesn't know activation ranges ahead of time, so it quantizes activations on-the-fly during inference.\n  + Upside: Easy, no calibration data needed. - Drawbacks: Runtime quantization overhead & larger accuracy drop.\n• Static Integer PTQ (needs a small UNLABELED sample dataset):\n  - Runs sample data offline to measure & precompute activation ranges ahead of time.\n  + Upsides: Eliminates runtime quantization overhead, better accuracy, runs on integer-only edge chips (EdgeTPU/DSP). - Drawback: Needs representative calibration data.\n• QAT (needs LABELED training data):\n  - Simulates quantization DURING training so the model learns to adapt.\n  + Upside: Best accuracy (and can even slightly regularize/improve accuracy!); essential for 4-bit or lower. - Drawback: Requires full training data and compute.",
+    "hint": "Dynamic = no data, runtime cost; Static = unlabeled calibration, fast EdgeTPU; QAT = labeled training, best accuracy.",
+    "id": 100,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 16",
+    "type": "Definition",
+    "q": "During Quantization-Aware Training (QAT), why does rounding break backpropagation, and how does the Straight-Through Estimator (STE) fix it?",
+    "a": "• The Problem: Rounding floats into stair-step integers is NOT differentiable — its slope is flat (zero) almost everywhere, which kills gradients during backpropagation so weights stop learning!\n• Straight-Through Estimator (STE) Fix: During the forward pass, round normally; during the backward pass, pretend rounding is just a straight line (slope = 1 inside the valid range, 0 outside) and pass gradients straight through untouched!",
+    "hint": "Stair-step rounding has 0 slope (breaks backprop) → STE just passes gradients straight through.",
+    "id": 101,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 16",
+    "type": "Follow Example",
+    "q": "Walk through the 3 stages of Deep Compression (Han et al.) and explain how k-means Weight Sharing fine-tunes shared weights.",
+    "a": "1. Pruning: Remove weak connections and retrain (keeping pruned weights locked at zero).\n2. Trained Quantization (Weight Sharing): Cluster similar weights using k-means so many weights share one small codebook of centroids (storing tiny cluster IDs instead of full floats). During fine-tuning, group gradients by cluster ID, add them up, and nudge each shared centroid!\n3. Huffman Coding: Give shorter bit codes to the most common cluster IDs (lossless compression).\n• Big Finding: Combining Pruning + Quantization achieves FAR better compression with minimal accuracy loss than doing either one alone.",
+    "hint": "1. Prune → 2. k-means Weight Sharing (group & sum gradients per centroid) → 3. Huffman Coding.",
+    "id": 102,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 17",
+    "type": "Compare",
+    "q": "Compare Intra-Batch vs. Inter-Batch Parallelism, and compare Data Parallelism vs. Model Parallelism (including when to choose each).",
+    "a": "• Intra-Batch (Data/Model/Hybrid): Splits work WITHIN one training batch. Inter-Batch (Pipelining): Overlaps MULTIPLE batches at once.\n• Data Parallelism:\n  - Each GPU gets a full copy of the model and trains on a DIFFERENT slice of the data batch; GPUs sync GRADIENTS.\n  - When to use: ALWAYS start here! If you run out of GPU memory, shrink batch size, shrink inputs, or compress gradients before switching.\n  - Limitation: Doesn't work if the model itself won't fit on 1 GPU; sending giant gradients across many GPUs clogs the network.\n• Model Parallelism:\n  - Splits the MODEL across GPUs (either different layers on different GPUs = Inter-layer, or splitting one big layer across GPUs = Intra-layer); GPUs pass ACTIVATIONS & activation gradients.\n  - When to use: Your model is too huge to fit on a single GPU, or you need a bigger batch size.",
+    "hint": "Data Parallel = split data, sync gradients (start here); Model Parallel = split model, pass activations.",
+    "id": 103,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 17",
+    "type": "Compare",
+    "q": "Compare Synchronous SGD communication options: Naive All-to-All vs. Parameter Server vs. Horovod Ring-AllReduce (and trace how Ring-AllReduce works).",
+    "a": "• Naive All-to-All: Every worker sends everything to everyone → massive flood of unnecessary messages.\n• Parameter Server (PS): All workers send gradients to one central PS and pull updated weights back.\n  - Drawback: Doesn't scale well — as you add more workers, the central PS becomes a huge network bottleneck!\n• Horovod Ring-AllReduce (Peer-to-Peer Ring):\n  - Splits gradients into chunks and connects workers in a logical circle.\n  - Round 1 (Share-Reduce): Each worker passes one chunk to its next neighbor and adds incoming chunks until every worker finishes 1 final summed chunk.\n  - Round 2 (Share-Only): Workers pass finished chunks around the ring overwriting old ones so everyone gets the full answer.\n  + Big Upside: Bandwidth per worker stays CONSTANT no matter how many GPUs you add (bandwidth-optimal, zero PS bottleneck!).\n• (Note: Simple Parallel SGD runs SGD independently on workers and just averages final weights at the end.)",
+    "hint": "PS clogs at the center as workers grow; Ring-AllReduce spreads load evenly around a circle (constant bandwidth!).",
+    "id": 104,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 17",
+    "type": "Follow Example",
+    "q": "Slide Example ('One Weird Trick' / OWT for CNNs): Why does Hybrid Parallelism use Data Parallelism for Convolutional layers and Model Parallelism for Fully Connected layers?",
+    "a": "• Convolutional Layers → Data Parallelism:\n  - Do almost ALL the heavy math, but have TINY weights (small filters reused everywhere). Syncing tiny gradients is super cheap!\n  - Rule of thumb: Data parallelism shines when you do lots of compute per gradient.\n• Fully Connected Layers → Model Parallelism:\n  - Do very little math, but hold almost ALL the massive weights! Splitting the weights across GPUs avoids syncing giant gradients and only exchanges much smaller activations instead.\n  - Rule of thumb: Model parallelism shines when you do lots of compute per activation.",
+    "hint": "Conv = heavy math, tiny weights → Data Parallel; FC = light math, huge weights → Model Parallel.",
+    "id": 105,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 17",
+    "type": "Definition",
+    "q": "What is FlexFlow, what does its SOAP search space stand for, and how does it automatically choose a hybrid strategy?",
+    "a": "• FlexFlow: Automatically finds a custom hybrid parallelization plan where each device computes a separate slice of every operator's output.\n• SOAP Search Space (the 4 ways to split work):\n  - S (Sample): Split training examples (Data Parallelism).\n  - O (Operator): Pick different strategies for different layers/ops.\n  - A (Attribute): Split features inside a sample (like image height/width or sequence length).\n  - P (Parameter): Split model weights/channels (Model Parallelism).\n• How it chooses: Feeds the model's Operator Graph + cluster Device Topology into an Execution Optimizer (MCMC search + Execution Simulator) to test candidate plans quickly without actually running them, then outputs the fastest strategy.",
+    "hint": "SOAP = Sample, Operator, Attribute, Parameter; uses MCMC search + simulator.",
+    "id": 106,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 18",
+    "type": "Compare",
+    "q": "Compare Intra-Op vs. Inter-Op Parallelism, and compare Data vs. Model Parallelism on Memory, Communication, Load Balance, and Scaling Limits.",
+    "a": "• Intra-Op vs. Inter-Op: Intra-op parallelizes INSIDE a single math operation (e.g., SIMD across a matrix multiply); Inter-op parallelizes ACROSS separate samples or layers (Data/Model/Hybrid).\n• Data Parallel vs. Model Parallel Tradeoffs:\n  - Memory: Data needs a full copy on EVERY GPU (high total memory); Model splits 1 copy across GPUs (low memory per GPU).\n  - Communication: Data sends model gradients; Model sends layer activations.\n  - Load Balance: Data = Strong (every GPU does identical work); Model = Weak (some layers are way heavier than others).\n  - Scaling Limit: Data limited by batch size; Model limited by number of layers/ops.",
+    "hint": "DP = more memory, strong balance, syncs gradients; MP = less memory, weak balance, sends activations.",
+    "id": 107,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 18",
+    "type": "Compare",
+    "q": "Compare Synchronous vs. Asynchronous vs. Semi-Synchronous (SSP) distributed training: how they work, convergence, and pros/cons.",
+    "a": "• Synchronous Training (uses barriers):\n  - Every worker waits at a finish line so all updates stay completely in sync.\n  + Best accuracy/convergence. - Drawback: Fast workers sit idle ('waste') waiting on slow stragglers.\n• Asynchronous Training (no barriers):\n  - Workers push/pull updates whenever they finish without waiting.\n  + Zero idle waiting! - Drawback: Workers train on outdated ('stale') weights → worst convergence.\n• Semi-Synchronous — Stale Synchronous Parallel (SSP):\n  - Middle ground with a BOUNDED staleness limit: the fastest worker can get only a few steps ahead of the slowest worker before it must pause (and always sees its own writes).\n  + Great balance: strong convergence with much less straggler waste.",
+    "hint": "Sync = wait at barrier (best convergence, idle waste); Async = never wait (stale/noisy); SSP = bounded lead.",
+    "id": 108,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 18",
+    "type": "Pros & Cons",
+    "q": "What are the two big bottlenecks of vanilla Data Parallelism and vanilla Model Parallelism that motivated Pipeline Parallelism?",
+    "a": "• Vanilla Data Parallelism Problem: Massive network communication overhead — every GPU sends huge gradients every step, so slow links can eat up most of the total training time.\n• Vanilla Model Parallelism Problem: Terrible IDLE RESOURCES — because layers run strictly one after another (forward then backward), only ONE GPU works at a time while all the other GPUs sit around doing nothing!",
+    "hint": "Vanilla DP = network clogged by gradients; Vanilla MP = almost all GPUs sit idle.",
+    "id": 109,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 18",
+    "type": "Follow Example",
+    "q": "Slide Example (GPipe): How does GPipe fix vanilla Model Parallelism's idle GPUs, and what limitation still remains?",
+    "a": "• How GPipe Works: Keeps the model split across GPUs by layer, and chops each mini-batch into smaller MICRO-BATCHES fed into the GPUs one right after another like an assembly line. All micro-batches use the same weights, and gradients are added up at the end.\n• Upsides: Overlaps computation and communication across GPUs (much higher utilization than vanilla model parallelism) while keeping exact synchronous math.\n• Remaining Drawback: At the end of every mini-batch, the pipeline has to drain and pause ('Pipeline Flush' / idle bubble) before updating weights and starting the next batch.",
+    "hint": "Splits mini-batch into micro-batches for assembly-line flow, but still has idle 'flush' bubbles.",
+    "id": 110,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 18",
+    "type": "Follow Example",
+    "q": "Slide Example (PipeDream): How does PipeDream eliminate GPipe's idle bubbles using Dynamic Programming partitioning and 1F1B scheduling?",
+    "a": "• Core Idea: Never stops to flush the pipeline! Continuously pumps multiple mini-batches through asynchronously to reach a busy, bubble-free 'Steady State.'\n• Smart Partitioning: Uses Dynamic Programming to automatically slice layers into balanced stages — and can even replicate a slow bottleneck stage across multiple GPUs (combining pipeline + data parallelism) so no stage holds up the line.\n• 1F1B Schedule (One-Forward-One-Backward): Once warmed up, every GPU alternates doing 1 forward pass for a newer mini-batch and 1 backward pass for an older mini-batch.",
+    "hint": "No pipeline flushes! DP balances stages (+ replicates slow ones), and 1F1B alternates forward & backward.",
+    "id": 111,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 18",
+    "type": "Pros & Cons",
+    "q": "In PipeDream, what are Weight Stashing and Vertical Sync, and what are the 2 major drawbacks of Weight Stashing?",
+    "a": "• Weight Stashing: Because multiple mini-batches are in flight at once, weights get updated while earlier batches are still running. Each worker saves ('stashes') multiple recent versions of its weights so any mini-batch uses the EXACT same weight version for both its forward and backward pass on that worker.\n• Drawback 1 — Weight Staleness: Different stages still see slightly different weight versions (Vertical Sync forces all stages to use the same version from when the batch started, at the cost of slightly staler updates).\n• Drawback 2 — Memory Overhead: Saving multiple stashed weight versions on each GPU adds up to roughly the SAME total memory cost as Data Parallelism — giving up vanilla Model Parallelism's big memory savings!",
+    "hint": "Stashing keeps FW/BW consistent per worker, but introduces staleness AND eats memory like Data Parallelism.",
+    "id": 112,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 19",
+    "type": "Follow Example",
+    "q": "Slide Example (Vector Multiply & CPU MatMul): Why is vectorized `np.dot` dramatically faster than a Python `for` loop, and what 2 things slow down a naive 3-loop CPU matrix multiply?",
+    "a": "• Why `np.dot` crushes a Python loop: It uses Vectorization (SIMD hardware like Intel AVX) to process multiple numbers in a SINGLE CPU instruction inside compiled C code, instead of interpreting one scalar number at a time in Python.\n• Naive 3-Loop CPU MatMul Problems & Fixes:\n  1. Low compute efficiency (one number at a time) → fix with SIMD vector instructions.\n  2. Low memory efficiency (walking down columns of row-major matrix B causes cache misses) → fix by improving cache hits (e.g., transposing B or tiling).",
+    "hint": "SIMD does a batch of numbers per instruction; naive MatMul misses cache on B and skips SIMD.",
+    "id": 113,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 19",
+    "type": "Compare",
+    "q": "Compare CPU vs. GPU architecture: what are the upsides and drawbacks of GPUs?",
+    "a": "• CPU (Low-Latency Specialist): A few super-smart cores with big caches and fancy control hardware (branch prediction, out-of-order execution, speculation) to make ONE task finish as fast as possible.\n• GPU (High-Throughput Specialist): Thousands of simpler math cores sharing control units, smaller caches, and high-bandwidth memory.\n• GPU Upsides: Massive throughput and memory bandwidth for regular, heavily parallel math (like deep learning).\n• GPU Drawbacks:\n  - Higher startup latency (CPU has to copy data over PCIe; GPUs lack branch prediction/OoO and can ONLY hide delays by running tons of parallel threads).\n  - Bad at irregular code with lots of `if/else` branching.",
+    "hint": "CPU = low latency (smart cores + big cache); GPU = huge throughput (thousands of simple cores), bad at branching.",
+    "id": 114,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 19",
+    "type": "Definition",
+    "q": "How does an NVIDIA GPU organize hardware and threads (SMs, Thread Blocks, Warps, Warp Scheduler)?",
+    "a": "• Streaming Multiprocessor (SM): A GPU is built out of multiple SMs (each holding many CUDA cores, registers, Shared Memory, L1 cache, and Warp Schedulers), all sharing L2 cache & Global DRAM.\n• Thread Block: A group of threads assigned to ONE SM. Threads in the same block can share fast Shared Memory and wait for each other using `__syncthreads()`.\n• Warp: A bundle of threads in the same block (32 threads) that is the basic scheduling unit. Every cycle, the Warp Scheduler picks a ready warp to run the same instruction in lockstep. (Note: newer architectures like Volta relaxed strict automatic lockstep guarantees.)",
+    "hint": "GPU → SMs → Thread Blocks (share SMEM) → Warps (groups of threads scheduled together).",
+    "id": 115,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 19",
+    "type": "Compare",
+    "q": "Order the GPU Memory Hierarchy from fastest to slowest, and compare GPU Shared Memory vs. L1 Cache.",
+    "a": "From fastest/closest to slowest/farthest:\n1. Registers (private to each thread — fastest)\n2. Shared Memory / SMEM (inside an SM, shared by a thread block — super fast)\n3. L1 Cache (inside an SM)\n4. L2 Cache (shared across all SMs)\n5. Global Memory / GPU DRAM (shared across whole GPU — way slower than Shared Memory!)\n• Key Difference (SMEM vs. L1): Both live on the SM, but Shared Memory is PROGRAMMER-MANAGED (you write code deciding what to load into it), whereas L1 Cache is AUTOMATICALLY HARDWARE-MANAGED.",
+    "hint": "Regs → SMEM (programmer-managed) → L1 (hardware-managed) → L2 → Global DRAM (slowest).",
+    "id": 116,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 19",
+    "type": "Definition",
+    "q": "What is Global Memory Coalescing on a GPU, and why is it so important?",
+    "a": "• Global memory is always fetched in aligned contiguous chunks.\n• Coalescing: When neighboring threads in a warp read CONSECUTIVE, ALIGNED memory addresses at the same time, the GPU merges all their requests into ONE single memory transaction.\n• Why it matters: Scattered (non-coalesced) reads force many separate slow memory fetches, wasting bandwidth and slowing down kernels dramatically.",
+    "hint": "Neighbors reading adjacent addresses merge into one fast memory trip instead of many.",
+    "id": 117,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 19",
+    "type": "Follow Example",
+    "q": "Compare SIMD (CPU AVX) vs. SIMT (GPU), and trace the Warp Divergence slide example (`if (v[id] == 0) Branch A else Branch B`).",
+    "a": "• SIMD (CPU): One thread runs wide vector instructions; data MUST sit side-by-side in memory; compiler has to deal with `if/else` branching (no hardware help).\n• SIMT (GPU): Many independent hardware threads run the same scalar instruction at once; contiguous data isn't strictly required (though still faster); HARDWARE handles branching.\n• Warp Divergence Example (`v = [1, 0, 1, 1]`):\n  - Thread 1 needs Branch A, while Threads 0, 2, 3 need Branch B. Because a warp only runs ONE instruction at a time:\n  - Step 1: Thread 1 runs Branch A while Threads 0, 2, 3 sit IDLE.\n  - Step 2: Threads 0, 2, 3 run Branch B while Thread 1 sits IDLE.\n  - Step 3: All threads meet back up afterward. Result: Branching inside a warp cuts parallelism in half!",
+    "hint": "Warp Divergence = threads taking different `if/else` paths must take turns while the other half sits idle!",
+    "id": 118,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 19",
+    "type": "Definition",
+    "q": "In CUDA, define Host, Device, Kernel, PCIe Bottleneck, Unified Memory, and the typical Host–Device workflow.",
+    "a": "• Host = CPU & its RAM; Device = GPU & its Global Memory; Kernel = function run in parallel by many GPU threads.\n• Typical Workflow (like SAXPY): (1) Allocate GPU memory (`cudaMalloc`) → (2) Copy inputs CPU→GPU (`cudaMemcpy`) → (3) Launch Kernel with grid of blocks & threads → (4) Copy answers GPU→CPU → (5) Free memory.\n• PCIe Bottleneck: Copying data back and forth between CPU RAM and GPU memory over PCIe is slow!\n• Unified Memory: Gives CPU and GPU one shared virtual address space where the system automatically moves data on demand.\n• Synchronization: `__syncthreads()` syncs threads inside a block; global barriers & `atomicAdd()` sync across the whole GPU.",
+    "hint": "Host=CPU, Device=GPU, PCIe=slow bridge, Unified Memory=auto-migrated shared address space.",
+    "id": 119,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 19",
+    "type": "Follow Example",
+    "q": "Slide Example (GPU Tiled Matrix Multiply & 1D Sum Pooling): How does using Shared Memory speed up GPU kernels?",
+    "a": "• 1D Sum Pooling Example (summing a sliding window of neighbors):\n  - Naive version: Every thread reads its window straight from slow Global Memory, so each input number gets fetched over and over again!\n  - Shared Memory Fix: Each thread loads its number ONCE into fast `__shared__` memory (plus a few edge/halo elements), calls `__syncthreads()` so everyone finishes loading, and then sums directly from fast Shared Memory.\n• Tiled Matrix Multiply (Blocked GEMM): Stages data down every memory level for maximum reuse: Global Memory → Thread Block Tile in Shared Memory → Warp Tile in Registers → Thread Tile on CUDA Cores.",
+    "hint": "Load once from slow Global Memory into fast Shared Memory, call `__syncthreads()`, then reuse!",
+    "id": 120,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 20",
+    "type": "Compare",
+    "q": "What is Apache TVM, and compare the Compiler Frontend vs. Compiler Backend of a Deep Learning Compiler.",
+    "a": "• Apache TVM: An end-to-end ML compiler built for PERFORMANCE PORTABILITY — taking models from any framework (PyTorch, TensorFlow, ONNX, Keras) and generating fast executables for any hardware (CPUs, GPUs, phones, FPGAs, ASICs).\n• Compiler Frontend (Hardware-INDEPENDENT):\n  - Turns the model into a High-Level Graph IR and applies general graph cleanups (operator fusion, layout transformation, static memory planning, simplifying algebra, removing duplicate/dead code).\n• Compiler Backend (Hardware-SPECIFIC):\n  - Lowers ops to Low-Level IR, applies device-specific loop/memory optimizations, schedules them (automatically via polyhedral/autotuning OR manually like Halide), hooks into kernel libraries (cuDNN, TensorRT, DNNL), and generates final code (LLVM, CUDA, OpenCL) either Just-In-Time (JIT) or Ahead-Of-Time (AOT).",
+    "hint": "Frontend = device-independent graph cleanups; Backend = hardware-specific tuning & codegen.",
+    "id": 121,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 20",
+    "type": "Compare",
+    "q": "Compare the 2 High-Level IR formats in TVM: DAG-Based IR (Relay) vs. Tensor Computation (Lambda Expressions).",
+    "a": "• High-Level IR: An abstract way to represent a neural network so the compiler can analyze and optimize it.\n• DAG-Based IR (e.g., TVM Relay): A directed graph where boxes (nodes) are layers/operators (`conv2d`, `relu`, `dense`) with settings, and arrows (edges) are tensors flowing between them.\n• Tensor Computation (Lambda Expression): A compact declarative rule stating the output shape and how each output cell `(i, j)` is calculated from inputs (without yet locking in loop order).",
+    "hint": "DAG (Relay) = flowchart of ops & tensors; Lambda = declarative formula for each output cell.",
+    "id": 122,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 20",
+    "type": "Definition",
+    "q": "Explain TVM's two main graph optimizations: Layout Transformation and Operator Fusion (including its 3 fusion rules).",
+    "a": "• Layout Transformation: Rearranges how multi-dimensional tensors are stored in memory to fit the target hardware (e.g., GPUs run faster with NCHW than NHWC; custom accelerators prefer tiled layouts).\n• Operator Fusion: Combines back-to-back steps (like `conv2d → batch_norm → relu`) into ONE single fused kernel.\n  + Upsides: Eliminates temporary intermediate memory allocations AND cuts down GPU kernel launch & sync overhead!\n• TVM's 3 Fusion Rules:\n  1. Injective (1-to-1 element ops like `add`).\n  2. Reduction (like `sum`).\n  3. Complex-out-fusable (fusing element-wise steps right onto the output of a heavy op like `conv2d + batch_norm`).",
+    "hint": "Layout = best memory order for hardware; Fusion = combine ops to avoid temp buffers & extra launches.",
+    "id": 123,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 20",
+    "type": "Follow Example",
+    "q": "Slide Example (`exp(a*b + 3)` & 2-Layer MLP): Compare Naive Memory Allocation vs. Dynamic Memory Pool vs. Static Memory Planning, plus 2 tricks when Training still uses too much memory.",
+    "a": "• Goal: Reuse memory buffers to shrink peak RAM/VRAM usage.\n• Naive Executor: Gives every single op its own separate temp buffer (`a*b`, `+3`, `exp` = 3 buffers) → grows with total # of ops.\n• Dynamic Memory Pool: Recycles a buffer at runtime the moment its value is no longer needed (reuses `a*b`'s slot for `exp`!).\n• Static Memory Planning: Plans buffer sharing ahead of time at compile time via IN-PLACE ops (overwriting input buffer directly) and MEMORY SHARING between ops that aren't alive at the same time.\n• Training Problem: Backprop needs to remember forward activations for EVERY layer, so memory grows with depth!\n  - Extra Fix 1 (Swapping): Temporarily move activations to CPU RAM and swap back when needed.\n  - Extra Fix 2 (Recomputing): Drop most intermediate activations and quickly recompute them during backprop (trades extra compute to save memory).",
+    "hint": "Naive = 1 buffer per op; Pool/Static = recycle & overwrite; Training depth fix = Swapping or Recomputing.",
+    "id": 124,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 21",
+    "type": "Definition",
+    "q": "What is a Domain Specific Language (DSL), what is Halide, and what is Halide's big breakthrough idea?",
+    "a": "• DSL: A specialized language restricted to one domain (like SQL for databases or Regex for text) to get faster performance, easier maintenance, and safety.\n• Halide: A DSL and compiler designed for image-processing 'stencil' pipelines (convolution-like steps where each output pixel uses neighboring pixels, like `blurx → out`).\n• Halide's Breakthrough: Completely SEPARATE the ALGORITHM (WHAT to compute) from the SCHEDULE (HOW to run it — loop order, parallelism, where to store intermediates, and caching). That lets you test dozens of fast schedules without rewriting or breaking the math!",
+    "hint": "Halide separates WHAT to compute (algorithm) from HOW/WHEN/WHERE to run it (schedule).",
+    "id": 125,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 21",
+    "type": "Follow Example",
+    "q": "Slide Example (Halide `blurx → out`): Compare Breadth-First vs. Loop Fusion vs. Sliding Window — upsides and drawbacks of each.",
+    "a": "1. Breadth-First (finish ALL of `blurx` first, save the whole image, then compute `out`):\n   + Upsides: High parallelism (every pixel independent) and NO repeated work.\n   - Drawbacks: Bad cache locality (results get evicted before `out` uses them) and HUGE temporary storage.\n2. Loop Fusion (compute `blurx` on-the-fly right inside `out`'s loop):\n   + Upsides: Great cache locality, ZERO temporary storage, high parallelism.\n   - Drawback: Lots of REDUNDANT WORK (recalculates the same `blurx` pixels over and over!).\n3. Sliding Window (keep a tiny rolling buffer of just the few recent rows of `blurx`):\n   + Upsides: Great cache locality, tiny storage, NO redundant work.\n   - Drawback: LESS PARALLELISM because each row depends on the row before it.",
+    "hint": "BF = parallel/no-redo/huge-mem; Fusion = 0-mem/great-cache/heavy-redo; Sliding = great-cache/no-redo/less-parallel.",
+    "id": 126,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 21",
+    "type": "Follow Example",
+    "q": "Slide Example (Halide Tiling): Compare Overlapping Tiles vs. Sliding Windows within Tiles (SWT) — why is SWT the best all-around sweet spot?",
+    "a": "• Overlapping Tiles: Chop the image into small tiles and run Breadth-First inside each tile.\n  + Upsides: Different tiles run in parallel AND each tile fits nicely in cache.\n  - Drawback: A bit of redundant work along the overlapping tile edges.\n• Sliding Windows within Tiles (SWT):\n  - Run different outer tiles in PARALLEL across CPU cores, while running a sequential SLIDING WINDOW inside each tile (with inner loops vectorized).\n  + Why it's the Sweet Spot: Gets high parallelism (across tiles), great cache locality, tiny memory footprint, AND minimal redundant work!",
+    "hint": "Tiles = parallel + cache-friendly + boundary redo; SWT = parallel tiles outside + sliding window inside.",
+    "id": 127,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 21",
+    "type": "Compare",
+    "q": "How does Halide describe a schedule? Compare Domain Order vs. Call Schedule, and compare Loop Unrolling vs. Vectorization.",
+    "a": "• Domain Order: Controls HOW to walk through a function's dimensions (row vs. column order, serial vs. parallel threads, vectorized/unrolled, or split into tiles).\n• Call Schedule: Controls WHEN a helper function is computed and WHERE its results are stored inside its caller's loop nest.\n• Unrolling vs. Vectorization (in Halide's compiler pipeline: Lowering → Bounds Inference → Sliding/Folding → Flattening to 1D → Vec/Unroll → Codegen):\n  - Loop Unrolling replaces a loop with separate back-to-back sequential statements.\n  - Vectorization replaces a loop with ONE single SIMD vector instruction doing them all at once.",
+    "hint": "Domain Order = how to walk loops; Call Schedule = when to compute & where to store; Unroll = n statements, Vec = 1 SIMD op.",
+    "id": 128,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 21",
+    "type": "Compare",
+    "q": "Why did TVM extend Halide, and how does Tensorization compare to Vectorization?",
+    "a": "• Why Extend Halide: Deep learning creates tons of custom fused-operator combinations across wildly different hardware accelerators (GPUs, TPUs, mobile chips). TVM keeps Halide's algorithm/schedule split and adds declarative Tensor Expressions + ML-based auto-tuning.\n• Tensorization vs. Vectorization:\n  - Vectorization maps 1D fixed-width loops to standard CPU SIMD instructions.\n  - Tensorization is more flexible — it maps multi-dimensional variable-size tensor operations directly onto specialized hardware accelerator instructions (like GPU Tensor Cores).",
+    "hint": "Tensorization = generalized flexible vectorization for hardware-specific tensor accelerators.",
+    "id": 129,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 22",
+    "type": "Compare",
+    "q": "Compare Model Compression (Offline) vs. Model Serving (Online), and explain the main motivation for Cloud Computing + IaaS vs. PaaS vs. SaaS.",
+    "a": "• Compression (Offline) adapts a trained model to fit hardware/speed limits (trading some accuracy for speed). Serving (Online) answers live user prediction requests efficiently.\n• Why Cloud Computing? Mainly DOLLAR COST (not just speed!) — avoid buying/running data centers, share pooled hardware with other tenants for lower prices, and elastically scale resources up/down instead of guessing capacity.\n• Cloud Layers:\n  - IaaS (Infrastructure): Rent raw VMs, servers, storage, networks (you manage OS & apps).\n  - PaaS (Platform): Adds managed OS, runtime, databases, dev tools.\n  - SaaS (Software): Ready-to-use complete apps (email, CRM, etc.).",
+    "hint": "Cloud motivation = dollar cost & elasticity; IaaS (hardware/VMs) < PaaS (+OS/runtime) < SaaS (+apps).",
+    "id": 130,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 22",
+    "type": "Compare",
+    "q": "Compare Traditional Deployment vs. Virtual Machines (VMs) vs. Containers: upsides and drawbacks of each.",
+    "a": "1. Traditional (apps straight on physical servers):\n   - Drawbacks: No isolation boundaries between apps, expensive to maintain lots of physical machines.\n2. Virtual Machines (Hypervisor running VMs):\n   + Upsides: Strong isolation, better hardware utilization, easy to scale by cloning VMs.\n   - Drawback: Heavyweight (every VM carries its own full guest Operating System).\n3. Containers (e.g., Docker):\n   + Upsides: Lightweight, fast to start, easy to package because containers share the host OS.\n   - Tradeoff: Slightly looser isolation than full VMs.",
+    "hint": "Traditional = no boundaries; VMs = strong isolation but heavy OS; Containers = light & shared OS.",
+    "id": 131,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 22",
+    "type": "Definition",
+    "q": "What 3 real-world serving problems does Clipper solve, and what are Clipper's 2 main layers?",
+    "a": "• 3 Problems → Clipper's Fixes:\n  1. Different ML Frameworks (TensorFlow, Spark, scikit-learn, Caffe) → Wrap each model inside a uniform stateless Docker Model Container talking over RPC.\n  2. High Prediction Latency → Prediction Caching, Adaptive Batching, and Straggler Mitigation.\n  3. Model Selection & Concept Drift (data patterns change over time so yesterday's best model gets worse) → Automatically pick or combine models online using user feedback.\n• 2 Layers: Model Selection Layer (top, handles apps/REST API & picking models) + Model Abstraction Layer (bottom, handles caching, adaptive batching, and Docker containers).",
+    "hint": "Fixes framework diversity (Docker containers), latency (cache/batch), and concept drift (selection layer).",
+    "id": 132,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 22",
+    "type": "Follow Example",
+    "q": "Explain how Clipper's Caching and Adaptive Batching work (including how batch size adjusts automatically) and why batching gives huge speedups.",
+    "a": "• Caching: Saves recent answers so repeated queries don't re-run the model and can easily match predictions with later user feedback.\n• Batching Upsides: Grouping live requests into one batch cuts down RPC network calls AND unlocks data-parallel GPU/SIMD speedups (huge throughput boost!).\n• How Adaptive Batching Tunes Size: Each model container has its own queue. Clipper slowly increases batch size step-by-step until latency crosses the target time limit, then dials it back down slightly (by a small percentage) to stay fast and safe.",
+    "hint": "Grow batch size steadily until too slow, then back off slightly → fewer RPCs + GPU parallelism!",
+    "id": 133,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 22",
+    "type": "Pros & Cons",
+    "q": "What are the upsides and main drawback of Clipper's Multi-Model Ensembles, and how does Clipper fix the drawback?",
+    "a": "• Upsides of running multiple models together:\n  1. Combining outputs (ensembles) gives better accuracy than any single model.\n  2. Comparing models tells you how confident the prediction is.\n  3. Lets the system smoothly switch to a better model when feedback shows concept drift.\n• Main Drawback: STRAGGLERS — waiting for the slowest model in the group slows down the user's answer.\n• Clipper's Fix: Simply IGNORE late straggler models once the latency deadline hits — keeps answers fast with almost no drop in accuracy!",
+    "hint": "Ensembles = higher accuracy & confidence; drawback = stragglers → fix = ignore late ones.",
+    "id": 134,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 23",
+    "type": "Compare",
+    "q": "Compare PyTorch Layer Operators, Non-Layer Operators, and Custom Operators (and when you need a Custom Operator).",
+    "a": "• Operators: The building blocks inside PyTorch's computation graph (providing forward and backward steps).\n• Layer Operators (`torch.nn`, e.g., `nn.Linear`, `nn.Conv2d`, `nn.ReLU`): Neural net layers with gradients.\n• Non-Layer Operators (`torchvision.ops`, e.g., computing bounding boxes): Helper ops outside standard NN layers.\n• Custom Operators: User-written ops needed when PyTorch doesn't have what you need (e.g., an unsupported image format or brand-new math). Must plug into PyTorch's proper APIs or performance will be terribly slow.",
+    "hint": "Layer (nn with grads) vs. Non-layer (vision helpers) vs. Custom (new/missing ops).",
+    "id": 135,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 23",
+    "type": "Definition",
+    "q": "Why can't C++ directly use Python objects without conversion when writing a Custom PyTorch Operator, and what bridges them?",
+    "a": "• Why Conversion is Required: Python and C++ handle memory and types totally differently!\n  - C++ is compiled ahead of time, statically typed, with manual memory management.\n  - Python is interpreted at runtime, dynamically typed, using object references with totally different metadata and memory layouts.\n• The Bridge: PyTorch uses PyBind11 (plus registration macros like `TORCH_LIBRARY`) to translate between Python tensors and compiled C++ code.",
+    "hint": "Compiled/static C++ vs. interpreted/dynamic Python → bridged via PyBind11.",
+    "id": 136,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 23",
+    "type": "Follow Example",
+    "q": "Slide Example (HW6 Custom `myLinear` Profiling): Why is a handwritten Python 3-loop matrix multiply ~100× slower than built-in or C++ versions, and what is the key lesson from Test Repeatability?",
+    "a": "• Why Custom Python Loop is SO Slow: Python is INTERPRETED at runtime — running millions of inner-loop steps and accessing tensor elements one by one in Python adds massive overhead compared to compiled C++ machine code or PyTorch's built-in `ATen::Linear`.\n• Note on Tensor Access: How you grab elements (`t[0]`, `t[0].item()`, `t.numpy()`) dramatically changes speed.\n• Test Repeatability Lesson: Running the exact same code 5 times gives slightly different times every run! A timing difference that falls INSIDE the normal run-to-run variation (standard deviation) is NOT statistically significant — only big gaps well outside the noise (like Python vs. C++) truly matter.",
+    "hint": "Interpreted Python loops are hugely slower than compiled C++; differences inside std dev are just noise!",
+    "id": 137,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 24",
+    "type": "Definition",
+    "q": "What is Edge Computing, why can't we just send all edge data to the Cloud, and what are the Levels of Edge Intelligence?",
+    "a": "• Edge Computing: Storing and processing data close to where it is created (like phones, cameras, cars, local gateways) instead of shipping everything to distant cloud servers.\n• Why Cloud-Only Fails: Devices at the edge generate vastly more data than global data centers can handle — sending everything hits network bandwidth, energy, and latency walls.\n• Levels of Edge Intelligence (progressively moving work closer to the user):\n  - Cloud only → Levels 1–3 keep TRAINING in the cloud while moving INFERENCE closer (cloud-edge split → in-edge → fully on-device) → Levels 4–6 move TRAINING onto the edge and device too.",
+    "hint": "Compute near the data source; L1–L3 move inference to edge/device, L4–L6 move training too.",
+    "id": 138,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 24",
+    "type": "Follow Example",
+    "q": "Slide Example (AlexNet on Mobile vs. Cloud): Give 5 reasons to run inference On-Device instead of in the Cloud, and state the surprising latency & energy chart findings.",
+    "a": "• 5 Reasons for On-Device Inference: Better latency/less bandwidth, stronger privacy, security/decentralization, cheaper in the long run, and modern edge chips (like Jetson) are surprisingly powerful.\n• Surprising AlexNet Findings:\n  - Latency: Cloud inference over cellular/Wi-Fi is often SLOWER end-to-end than running locally on a Mobile GPU, because almost all the time is wasted just sending the image over the network!\n  - Energy: A phone actually burns MORE battery transmitting the image over 3G/LTE than just running AlexNet locally on its Mobile GPU!",
+    "hint": "Network transfer takes almost all the time AND burns more phone battery on 3G/LTE than local GPU compute!",
+    "id": 139,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 24",
+    "type": "Pros & Cons",
+    "q": "What are the 3 main challenges of On-Device Inference, and what are the 3 main ways to solve them?",
+    "a": "• 3 Challenges: (1) Tiny memory, (2) Limited compute power, (3) Tight battery/energy budget.\n• 3 Solutions:\n  1. Power-efficient models: Compact architectures designed for edge (EfficientNet, MobileNet, SqueezeNet).\n  2. Specialized edge hardware: Dedicated accelerators like Google's Coral Edge TPU (massively faster than an embedded CPU).\n  3. Offloading (4 modes): Run on Edge Server, run on Device, split layers between Device & Edge Server, or split between Edge Server & Cloud.",
+    "hint": "Limits: memory, compute, battery → Fixes: compact models, Edge TPU hardware, 4 offloading modes.",
+    "id": 140,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 24",
+    "type": "Follow Example",
+    "q": "Case Study I (DeepEye Wearable Camera): What was its big bottleneck, and how did its 2 Offline + 3 Online tricks let 8 vision models run on one tiny wearable?",
+    "a": "• Bottleneck: Flash storage and memory bus were slow, so LOADING huge Fully Connected (FC) layers took longer than running Conv layers — and all 8 models couldn't fit in RAM at once.\n• 2 Offline Tricks:\n  1. Compress huge FC layers using SVD (matrix decomposition).\n  2. Separate Conv layers from FC layers.\n• 3 Online Tricks:\n  3. Perceptual Hashing: Consecutive wearable photos usually look alike! Hash recent images and reuse cached predictions if the new photo looks almost identical.\n  4. Layer Interleaving: Use one thread to LOAD slow FC layers while another thread EXECUTES Conv layers at the same time!\n  5. Layer Caching: Keep the biggest FC layers pinned in RAM.",
+    "hint": "FC loading bottleneck → Offline: SVD + split Conv/FC; Online: Perceptual Hashing + Interleaving + Caching.",
+    "id": 141,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 24",
+    "type": "Follow Example",
+    "q": "Case Study II (Neural Weight Virtualization): What problem does it solve, and walk through how it packs multiple models into tiny RAM?",
+    "a": "• Problem: Embedded robots need to run multiple different DNNs (vision, speech, face ID), but swapping huge models in and out of slow flash storage causes terrible delays.\n• How Weight Virtualization Works (Offline):\n  1. Split each model's weights into fixed-size 'weight pages.'\n  2. Match similar weight pages across different models to shared virtual pages.\n  3. Merge and optimize matched pages into shared virtual weight pages.\n• Online Execution: Every model fits in RAM at the SAME time and uses a small Page Matching Table to read its weights — giving fast multitask switching with zero flash swapping!",
+    "hint": "Split into weight pages → Match similar pages across models → Merge into shared RAM pages!",
+    "id": 142,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 25",
+    "type": "Compare",
+    "q": "Compare a Microcontroller (MCU) vs. a Microprocessor vs. a PC: what makes MCUs special, what are their limitations, and why use them?",
+    "a": "• Microcontroller: An all-in-one tiny embedded computer with CPU, memory, AND built-in hardware interfaces (sensors, Serial, ADC/DAC, timers) on one chip. (A microprocessor usually has ONLY CPU + cache.)\n• MCU Limitations: Tiny memory, few cores / no GPU, often NO MMU (no virtual memory), sometimes NO floating-point unit (FPU), and no full OS (runs bare-metal code or lightweight FreeRTOS).\n• Why Use Them: Dirt cheap (pennies/under a dollar), tiny power draw (runs on batteries for ages), and lets you run inference RIGHT next to the sensor (extreme data locality — no round-trip to the cloud!).",
+    "hint": "Self-contained + peripherals, ultra-cheap/low-power, no MMU/FPU/OS, keeps inference right at the sensor.",
+    "id": 143,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 25",
+    "type": "Follow Example",
+    "q": "Slide Example (TensorFlow Lite Micro on Adafruit Edge Badge): How do you get a TensorFlow model running on a tiny microcontroller?",
+    "a": "• Workflow (Hello World Sine Wave Demo):\n  1. Train the neural network OFFLINE on a regular computer using standard TensorFlow.\n  2. Convert & quantize it into a tiny TensorFlow Lite file (e.g., shrinking floats down to 8-bit or 4-bit integers).\n  3. Flash/copy the compact model directly into the microcontroller's program memory — then the microcontroller runs local inference on-device for each input point.",
+    "hint": "Train offline in TF → quantize to `.tflite` → flash into MCU memory for local inference.",
+    "id": 144,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 25",
+    "type": "Pros & Cons",
+    "q": "Why does Quantization make LLM text generation so much faster on edge devices, and why do LLMs usually use Post-Training Quantization?",
+    "a": "• Why It Speeds Up LLMs:\n  1. Generating tokens in an LLM is MEMORY-BANDWIDTH BOUND (reading giant model weights from RAM is the bottleneck). Shrinking weights from 16-bit floats to 4-bit integers cuts model size and memory traffic by ~4×!\n  2. Tighter SIMD Packing: You can pack 4× more 4-bit weights into the same SIMD vector instruction than 16-bit numbers, computing way more at once.\n• Drawbacks: Potential accuracy loss + runtime dequantization work.\n• Why Post-Training Quantization (PTQ): Re-training huge multi-billion-parameter LLMs for QAT is way too expensive, so training-free PTQ is preferred.",
+    "hint": "LLM generation is memory-bandwidth bound + tighter SIMD packing; QAT is too expensive for huge LLMs.",
+    "id": 145,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 25",
+    "type": "Definition",
+    "q": "In AWQ, what is an 'Activation' (vs. an Activation Function), and why does AWQ pick important weights by Activation Magnitude instead of Weight Magnitude?",
+    "a": "• Activation: Simply the INPUT values flowing into a layer (NOT the ReLU/sigmoid activation function!).\n• Parameter Activation: Measures how much a specific weight actually impacts the layer's output (tested on a small calibration dataset).\n• Why Activation Magnitude beats Weight Magnitude: A weight multiplied by huge, active input features has a massive effect on the final answer — so protecting the ~1% of weights tied to the biggest activations saves far more accuracy than just protecting big weights.",
+    "hint": "Activation = layer input; weights hitting big inputs matter most to the output!",
+    "id": 146,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 25",
+    "type": "Compare",
+    "q": "Slide Comparison (AWQ): Compare the 3 LLM Quantization Approaches (#0 Quantize All vs. #1 Keep 1% Floats vs. #2 AWQ).",
+    "a": "• Approach #0 (Quantize ALL weights blindly to INT4/INT3):\n  + Small & fast uniform integer hardware.\n  - Terrible accuracy drop (high perplexity).\n• Approach #1 (Keep top 1% important weights in FP16, quantize the other 99%):\n  + Restores almost full accuracy AND stays nearly 4× smaller.\n  - BIG DRAWBACK: Mixing float and integer types in one matrix is NOT hardware-efficient (slow and messy to execute!).\n• Approach #2 — AWQ (Activation-Aware Weight Quantization):\n  - Scales the top 1% salient weight channels UP before quantizing EVERYTHING uniformly to integers (and scales the matching input activations down to cancel it out).\n  + Best of both worlds: Matches mixed-precision accuracy WHILE staying 100% uniform integers for super-fast hardware!",
+    "hint": "All-int = bad accuracy; 1% float = bad HW speed; AWQ = scale salient channels before all-int quant (accurate + fast!).",
+    "id": 147,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 25",
+    "type": "Pros & Cons",
+    "q": "In AWQ, why can't you just make the scaling factor HUGE? Also explain Per-Channel Scaling's drawback and what Perplexity (PPL) measures.",
+    "a": "• Why not make the scale huge? Scaling important channels up protects THEM from rounding error, BUT stretches out the overall range so much that it DESTROYS accuracy on all the other non-important channels! So AWQ searches for the sweet-spot scaling factor.\n• Per-Channel Scaling Drawback: Storing a separate scale factor for every channel takes extra metadata storage and adds dequantization work.\n• Perplexity (PPL): Measures how well an LLM predicts the next word — LOWER Perplexity means HIGHER accuracy! (AWQ consistently beats naive RTN and GPTQ.)",
+    "hint": "Too big a scale hurts non-salient channels (sweet spot needed); Lower PPL = better LLM!",
+    "id": 148,
+    "finalFocus": true
+  },
+  {
+    "lecture": "Lecture 25",
+    "type": "Follow Example",
+    "q": "Slide Case Study (TinyChat for AWQ): Explain its 2 low-level systems tricks — On-the-Fly Dequantization and Hardware Weight Packing.",
+    "a": "• TinyChat: A fast inference engine running AWQ-quantized LLMs on laptops, mobile GPUs, and even Raspberry Pi.\n• Trick 1 — On-the-Fly Fused Dequantize-Multiply:\n  - Hardware can't directly multiply 4-bit integer weights by 16-bit float inputs. Instead of converting the whole matrix into a giant temporary float buffer first, TinyChat FUSES dequantization right inside the multiply kernel — eliminating temporary memory storage!\n• Trick 2 — Hardware-Customized Weight Packing:\n  - Reorders the 4-bit weights OFFLINE in a smart interleaved pattern so that at runtime, the CPU can unpack dozens of weights in parallel with just a handful of simple bit-shift and mask operations.",
+    "hint": "Fuse unpack+multiply (no temp float matrix) + reorder 4-bit weights offline for ultra-fast bit-mask unpacking.",
+    "id": 149,
+    "finalFocus": true
+  }
+];
+
+    let deck = [...ALL_CARDS];
+    let currentIndex = 0;
+    let isFlipped = false;
+    let hintVisible = false;
+    let reviewOnlyMode = false;
+    let hideMasteredMode = false;
+
+    const REVIEW_KEY = "cs532_conceptual_review_v2";
+    const MASTERED_KEY = "cs532_conceptual_mastered_v2";
+
+    let reviewIds = new Set(JSON.parse(localStorage.getItem(REVIEW_KEY) || "[]"));
+    let masteredIds = new Set(JSON.parse(localStorage.getItem(MASTERED_KEY) || "[]"));
+
+    function saveState() {
+      localStorage.setItem(REVIEW_KEY, JSON.stringify([...reviewIds]));
+      localStorage.setItem(MASTERED_KEY, JSON.stringify([...masteredIds]));
+      document.getElementById("reviewModeBtn").textContent = `★ Needs Review Only (${reviewIds.size})`;
+      document.getElementById("hideMasteredBtn").textContent = `Hide Mastered (${masteredIds.size})`;
+      const pct = Math.round((masteredIds.size / ALL_CARDS.length) * 100);
+      document.getElementById("masteryStats").textContent = `Mastered: ${masteredIds.size} / ${ALL_CARDS.length} (${pct}%)`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+    }
+
+    function typeBadgeClass(t) {
+      if (t === "Definition") return "tag tag-def";
+      if (t === "Follow Example") return "tag tag-ex";
+      if (t === "Pros & Cons") return "tag tag-pc";
+      return "tag tag-cmp";
+    }
+
+    function renderCard() {
+      const cardEl = document.getElementById("flashcard");
+      cardEl.classList.remove("is-flipped");
+      isFlipped = false;
+      hintVisible = false;
+      const hintBox = document.getElementById("hintBox");
+      hintBox.classList.remove("visible");
+      document.getElementById("hintBtn").textContent = "Show Hint (H)";
+
+      if (deck.length === 0) {
+        document.getElementById("frontTopic").textContent = "No Matching Cards";
+        document.getElementById("backTopic").textContent = "No Matching Cards";
+        document.getElementById("frontText").textContent = "No flashcards match your current filters or search query.";
+        document.getElementById("backText").textContent = "Clear the search box or adjust your lecture/style/review filters.";
+        document.getElementById("progressText").textContent = "0 of 0";
+        document.getElementById("frontFinalBadge").style.display = "none";
+        document.getElementById("frontReviewBadge").style.display = "none";
+        document.getElementById("backReviewBadge").style.display = "none";
+        document.getElementById("frontMasteredBadge").style.display = "none";
+        document.getElementById("backMasteredBadge").style.display = "none";
+        hintBox.textContent = "";
+        return;
+      }
+
+      if (currentIndex >= deck.length) currentIndex = 0;
+      const current = deck[currentIndex];
+      const isMarked = reviewIds.has(current.id);
+      const isMastered = masteredIds.has(current.id);
+
+      document.getElementById("frontTopic").textContent = `${current.lecture} • Card #${current.id}`;
+      document.getElementById("backTopic").textContent = `${current.lecture} • Answer (#${current.id})`;
+      document.getElementById("frontText").textContent = current.q;
+      document.getElementById("backText").textContent = current.a;
+      hintBox.textContent = `Hint: ${current.hint || "Think through the main concept from the slide."}`;
+      document.getElementById("progressText").textContent = `Card ${currentIndex + 1} of ${deck.length}`;
+
+      const cls = typeBadgeClass(current.type);
+      const fType = document.getElementById("frontTypeBadge");
+      const bType = document.getElementById("backTypeBadge");
+      fType.className = cls; fType.textContent = current.type;
+      bType.className = cls; bType.textContent = current.type;
+
+      document.getElementById("frontFinalBadge").style.display = current.finalFocus ? "inline-block" : "none";
+      document.getElementById("frontReviewBadge").style.display = isMarked ? "inline-block" : "none";
+      document.getElementById("backReviewBadge").style.display = isMarked ? "inline-block" : "none";
+      document.getElementById("frontMasteredBadge").style.display = isMastered ? "inline-block" : "none";
+      document.getElementById("backMasteredBadge").style.display = isMastered ? "inline-block" : "none";
+
+      document.getElementById("markReviewBtn").textContent = isMarked ? "★ Remove Review (M)" : "★ Needs Review (M)";
+      document.getElementById("markMasteredBtn").textContent = isMastered ? "✓ Unmark Mastered (K)" : "✓ Mastered (K)";
+    }
+
+    function flipCard() {
+      if (deck.length === 0) return;
+      isFlipped = !isFlipped;
+      document.getElementById("flashcard").classList.toggle("is-flipped", isFlipped);
+    }
+
+    function toggleHint(e) {
+      if (e) e.stopPropagation();
+      if (deck.length === 0) return;
+      hintVisible = !hintVisible;
+      document.getElementById("hintBox").classList.toggle("visible", hintVisible);
+      document.getElementById("hintBtn").textContent = hintVisible ? "Hide Hint (H)" : "Show Hint (H)";
+    }
+
+    function nextCard() {
+      if (deck.length === 0) return;
+      currentIndex = (currentIndex + 1) % deck.length;
+      renderCard();
+    }
+
+    function prevCard() {
+      if (deck.length === 0) return;
+      currentIndex = (currentIndex - 1 + deck.length) % deck.length;
+      renderCard();
+    }
+
+    function shuffleDeck() {
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      currentIndex = 0;
+      document.getElementById("OrderStatus").textContent = "Order: Shuffled";
+      renderCard();
+    }
+
+    function restartDeck() {
+      currentIndex = 0;
+      renderCard();
+    }
+
+    function applyFilter() {
+      const lec = document.getElementById("lectureFilter").value;
+      const typ = document.getElementById("typeFilter").value;
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      deck = ALL_CARDS.filter(c => {
+        const matchLec =
+          lec === "ALL" ||
+          (lec === "FINAL_FOCUS" && c.finalFocus) ||
+          (lec === "FOUNDATIONAL" && !c.finalFocus) ||
+          c.lecture === lec;
+        const matchType = typ === "ALL" || c.type === typ;
+        const matchReview = !reviewOnlyMode || reviewIds.has(c.id);
+        const matchMastered = !hideMasteredMode || !masteredIds.has(c.id);
+        const matchSearch = !q ||
+          c.q.toLowerCase().includes(q) ||
+          c.a.toLowerCase().includes(q) ||
+          c.lecture.toLowerCase().includes(q) ||
+          (c.hint && c.hint.toLowerCase().includes(q));
+        return matchLec && matchType && matchReview && matchMastered && matchSearch;
+      });
+      currentIndex = 0;
+      document.getElementById("OrderStatus").textContent = "Order: Sequential";
+      renderCard();
+    }
+
+    function toggleMarkCard() {
+      if (deck.length === 0) return;
+      const id = deck[currentIndex].id;
+      if (reviewIds.has(id)) {
+        reviewIds.delete(id);
+      } else {
+        reviewIds.add(id);
+        masteredIds.delete(id);
+      }
+      saveState();
+      if (reviewOnlyMode) applyFilter();
+      else renderCard();
+    }
+
+    function toggleMasteredCard() {
+      if (deck.length === 0) return;
+      const id = deck[currentIndex].id;
+      if (masteredIds.has(id)) {
+        masteredIds.delete(id);
+      } else {
+        masteredIds.add(id);
+        reviewIds.delete(id);
+      }
+      saveState();
+      if (hideMasteredMode || reviewOnlyMode) applyFilter();
+      else renderCard();
+    }
+
+    function toggleReviewOnly() {
+      reviewOnlyMode = !reviewOnlyMode;
+      document.getElementById("reviewModeBtn").classList.toggle("active", reviewOnlyMode);
+      applyFilter();
+    }
+
+    function toggleHideMastered() {
+      hideMasteredMode = !hideMasteredMode;
+      document.getElementById("hideMasteredBtn").classList.toggle("active", hideMasteredMode);
+      applyFilter();
+    }
+
+    function resetProgress() {
+      if (!confirm("Clear all 'Needs Review' and 'Mastered' marks?")) return;
+      reviewIds.clear();
+      masteredIds.clear();
+      saveState();
+      applyFilter();
+    }
+
+    function exportTSV() {
+      const rows = deck.map(c => {
+        const front = `[${c.lecture} | ${c.type}] ${c.q}`.replace(/\t/g, " ").replace(/\n/g, "<br>");
+        const back = c.a.replace(/\t/g, " ").replace(/\n/g, "<br>");
+        return `${front}\t${back}`;
+      });
+      const blob = new Blob([rows.join("\n")], { type: "text/tab-separated-values;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "compsci532_conceptual_flashcards.tsv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      else if (e.code === "ArrowRight") nextCard();
+      else if (e.code === "ArrowLeft") prevCard();
+      else if (e.key === "h" || e.key === "H") toggleHint();
+      else if (e.key === "s" || e.key === "S") shuffleDeck();
+      else if (e.key === "r" || e.key === "R") restartDeck();
+      else if (e.key === "m" || e.key === "M") toggleMarkCard();
+      else if (e.key === "k" || e.key === "K") toggleMasteredCard();
+    });
+
+    saveState();
+    renderCard();
+  </script>
+</body>
+</html>
